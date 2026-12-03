@@ -104,7 +104,7 @@ class DrawioAdapter(BaseTargetAdapter):
             root.extend(self.table_cells(table, layout[table.name], foreign_keys.get(table.name, set())))
 
         ET.indent(mxfile)
-        return ET.tostring(mxfile, encoding="unicode")
+        return ET.tostring(mxfile, encoding="unicode") + "\n"
 
     def format_table(self, table: Table, **kwargs) -> str:
         """Format a single table as draw.io cells (required by base class)."""
