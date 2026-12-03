@@ -7,6 +7,7 @@ import pytest
 from dbterd.adapters.targets.d2 import D2Adapter
 from dbterd.adapters.targets.dbml import DbmlAdapter
 from dbterd.adapters.targets.drawdb import DrawdbAdapter
+from dbterd.adapters.targets.drawio import DrawioAdapter
 from dbterd.adapters.targets.graphviz import GraphvizAdapter
 from dbterd.adapters.targets.mermaid import MermaidAdapter
 from dbterd.adapters.targets.plantuml import PlantumlAdapter
@@ -68,6 +69,7 @@ DRAWDB_SYMBOLS = (
     "Many to one",
     "Many to one",
 )
+DRAWIO_SYMBOLS = ("N:0..N", "N:1", "1:0..N", "1:1", "N:N", "1:N", "1:N")
 
 
 @pytest.fixture
@@ -114,6 +116,7 @@ ADAPTER_REL_SYMBOL_CONFIGS = [
     (GraphvizAdapter, GRAPHVIZ_SYMBOLS),
     (PlantumlAdapter, PLANTUML_SYMBOLS),
     (DrawdbAdapter, DRAWDB_SYMBOLS),
+    (DrawioAdapter, DRAWIO_SYMBOLS),
 ]
 
 

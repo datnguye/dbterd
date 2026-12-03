@@ -32,6 +32,8 @@ class DummyManifestHasColumns:
 @dataclass
 class ManifestNodeTestMetaData:
     kwargs: dict
+    name: str = "relationships"
+    namespace: "str | None" = None
 
 
 @dataclass
@@ -149,7 +151,9 @@ class DummyManifestRel:
                     "column_name": "f1",
                     "pk_column_name": "f2",
                     "pk_table_name": "ref('table2')",
-                }
+                },
+                name="foreign_key",
+                namespace="dbt_constraints",
             ),
             meta={},
             columns={},

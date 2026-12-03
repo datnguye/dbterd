@@ -1,10 +1,11 @@
+from types import SimpleNamespace
 from unittest import mock
 from unittest.mock import MagicMock
 
 import click
 import pytest
 
-from dbterd.adapters.algos.test_relationship import TestRelationshipAlgo, _is_enabled
+from dbterd.adapters.algos.test_relationship import TestRelationshipAlgo, _is_enabled, _matches_rule
 from dbterd.core.models import Column, Ref, Table
 from tests.unit.adapters.algos import (
     DummyCatalogTable,
@@ -17,6 +18,7 @@ from tests.unit.adapters.algos import (
     DummyManifestV7,
     DummyManifestWithExposure,
     ManifestNode,
+    ManifestNodeTestMetaData,
     NodeConfig,
     dependency_chain_tables,
 )
@@ -199,6 +201,40 @@ class TestAlgoTestRelationship:
             "test.dbt_resto.relationships_enabled",
             "test.dbt_resto.relationships_recursive",
             "test.dbt_resto.relationships_no_config_no_parent",
+        ]
+
+    @pytest.mark.parametrize(
+        "rule_name, name, namespace, expected",
+        [
+            ("relationship", "relationships", None, True),
+            ("relationship", "relationships_where", "dbt_utils", True),
+            ("dbt_utils_relationships", "relationships_where", "dbt_utils", True),
+            ("foreign_key", "foreign_key", "dbt_constraints", True),
+            ("relationship", "expect_column_to_exist", "dbt_expectations", False),
+            ("relationship", "not_null", None, False),
+            ("relationship", None, None, False),
+        ],
+        ids=["builtin", "package", "package-qualified rule", "custom rule", "other package", "other", "singular"],
+    )
+    def test_matches_rule_by_test_name(self, rule_name, name, namespace, expected):
+        assert _matches_rule(rule_name, name, namespace) is expected
+
+    def test_model_named_like_the_rule_does_not_make_its_tests_relationships(self):
+        """Only the generic `relationships` test counts; `not_null` and a singular test (no test_metadata) don't."""
+        manifest = MagicMock()
+        manifest.nodes = {
+            "test.pkg.not_null_concept_relationship_id": ManifestNode(
+                test_metadata=ManifestNodeTestMetaData(kwargs={"column_name": "id"}, name="not_null"),
+                meta={},
+                columns={},
+            ),
+            "test.pkg.relationships_concept_relationship_concept_id": ManifestNode(
+                test_metadata=ManifestNodeTestMetaData(kwargs={}), meta={}, columns={}
+            ),
+            "test.pkg.assert_concept_relationship_is_symmetric": SimpleNamespace(meta={}),
+        }
+        assert TestRelationshipAlgo().get_test_nodes_by_rule_name(manifest=manifest, rule_name="relationship") == [
+            "test.pkg.relationships_concept_relationship_concept_id"
         ]
 
     @pytest.mark.parametrize(
@@ -605,11 +641,12 @@ class TestAlgoTestRelationship:
                                     "node": {
                                         "uniqueId": "test.relationship_1",
                                         "testMetadata": {
+                                            "name": "relationships",
                                             "kwargs": {
                                                 "columnName": "coly",
                                                 "to": 'ref("x")',
                                                 "field": "colx",
-                                            }
+                                            },
                                         },
                                         "parents": [],
                                     }
@@ -638,11 +675,12 @@ class TestAlgoTestRelationship:
                                         "uniqueId": "test.relationship_1",
                                         "meta": {},
                                         "testMetadata": {
+                                            "name": "relationships",
                                             "kwargs": {
                                                 "columnName": "coly",
                                                 "to": 'ref("x")',
                                                 "field": "colx",
-                                            }
+                                            },
                                         },
                                         "parents": [
                                             {"uniqueId": "model.p.x"},
@@ -674,11 +712,12 @@ class TestAlgoTestRelationship:
                                         "uniqueId": "test.relationship_1",
                                         "meta": {},
                                         "testMetadata": {
+                                            "name": "relationships",
                                             "kwargs": {
                                                 "columnName": "coly",
                                                 "to": 'ref("x")',
                                                 "field": "colx",
-                                            }
+                                            },
                                         },
                                         "parents": [
                                             {"uniqueId": "model.p.y"},
@@ -710,11 +749,12 @@ class TestAlgoTestRelationship:
                                         "uniqueId": "test.relationship_1",
                                         "meta": {},
                                         "testMetadata": {
+                                            "name": "relationships",
                                             "kwargs": {
                                                 "columnName": "coly",
                                                 "to": 'ref("x")',
                                                 "field": "colx",
-                                            }
+                                            },
                                         },
                                         "parents": [
                                             {"uniqueId": "model.p.x"},
@@ -754,11 +794,12 @@ class TestAlgoTestRelationship:
                                         "uniqueId": "test.relationship_1",
                                         "meta": {},
                                         "testMetadata": {
+                                            "name": "relationships",
                                             "kwargs": {
                                                 "columnName": "coly",
                                                 "to": 'ref("x")',
                                                 "field": "colx",
-                                            }
+                                            },
                                         },
                                         "parents": [
                                             {"uniqueId": "model.p.x"},
