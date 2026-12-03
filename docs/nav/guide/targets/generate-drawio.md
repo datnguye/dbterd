@@ -30,7 +30,6 @@ One fact table, the dimensions it points at, and the fact that hangs off it: 7 t
 ??? tip "Can't see the interactive diagrams? Here are snapshots"
     ![The orders star up close: tfact_order with its dimensions and tfact_enrollment_order](./../../../assets/images/drawio-showcase-focus.png){ .drawio-snapshot }
     ![MIT Open Learning dimensional warehouse rendered by dbterd's drawio target](./../../../assets/images/drawio-showcase-overview.png){ .drawio-snapshot }
-    ![Close-up: color-coded subject areas, row-to-row lines and cardinality labels](./../../../assets/images/drawio-showcase-detail.png){ .drawio-snapshot }
 
 [:material-download: Orders star .drawio](../../../assets/drawio/mit-open-learning-orders.drawio){ .md-button } [:material-download: Whole layer .drawio](../../../assets/drawio/mit-open-learning-warehouse.drawio){ .md-button }
 
