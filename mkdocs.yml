@@ -37,6 +37,7 @@ nav:
     - Ecosystem 🌟:
       - dbdocs ↗️: 'https://dbdocs.datnguye.me/latest/" target="_blank'
       - dbterd for VS Code ↗️: 'https://github.com/datnguye/dbterd-vscode" target="_blank'
+      - dbterd-diff ↗️: 'https://github.com/datnguye/dbterd-diff" target="_blank'
     - Development 🛠️:
       - Contributing Guide ❤️: nav/development/contributing-guide.md
       - Developing a Target Adapter: nav/development/developing-target-adapter.md

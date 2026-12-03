@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ERD changes</title>
+<style>
+:root { color-scheme: light dark; --ink: light-dark(#1c2430, #e3e8ef); --quiet: light-dark(#5a6675, #9aa7b8);
+  --pick: light-dark(#1f5fd0, #7db0ff); --line: light-dark(#b9c2cd, #465264); --card: light-dark(#fff, #1b222d); --page: light-dark(#eef1f5, #12171f);
+  --removed: light-dark(#b3261e, #ff8f85); --changed: light-dark(#8a5a00, #f0b84a);
+  --added: light-dark(#14713a, #62cf8c); }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-columns: 300px 1fr; color: var(--ink);
+  background: var(--page); font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+nav { overflow: auto; padding: 20px; background: var(--card); border-right: 1px solid var(--line); }
+main { overflow: auto; scroll-padding: 100px min(420px, 30vw); }
+h1 { font-size: 20px; margin: 0 0 8px; }
+summary { margin: 20px 0 4px; cursor: pointer; }
+h2 { display: inline; font-size: 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+li a { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px; margin: 0 -4px; overflow-wrap: anywhere; }
+.anchor { opacity: 0; }
+.anchor text { fill: var(--pick); font-weight: 700; }
+:is(g, summary):hover > .anchor, summary:hover .anchor, g:focus > .anchor, .anchor:focus-visible { opacity: 1; }
+a:hover { text-decoration: underline; }
+label { cursor: pointer; }
+nav p { color: var(--quiet); margin: 8px 0 0; }
+a:focus-visible { outline: 2px solid currentColor; }
+table { width: 100%; margin: 12px 0; border-collapse: collapse; }
+td, th { width: 44px; padding: 4px 0; text-align: right; border-bottom: 1px solid var(--line); }
+th[scope="row"] { width: auto; text-align: left; font-weight: 400; }
+td { color: var(--tone, var(--quiet)); }
+th[scope="col"], b { color: var(--tone); }
+td[class]:not([class=""]) { font-weight: 700; }
+a span { white-space: nowrap; }
+small { float: right; font-size: inherit; }
+svg { display: block; }
+body:has(#fit:checked) svg { max-width: 100%; max-height: 100%; }
+.removed { --tone: var(--removed); } .changed { --tone: var(--changed); } .added { --tone: var(--added); }
+summary, .sign { color: var(--tone, inherit); }
+text { fill: var(--ink); font-size: 10px; }
+text.name { font-size: 14px; font-weight: 600; }
+text.type, text.end { fill: var(--quiet); }
+text.sign { fill: var(--tone); font-weight: 700; }
+.removed > .name, .removed > .label { text-decoration: line-through; }
+.card { fill: var(--card); stroke: var(--tone, var(--line)); }
+.head { fill: var(--tone, transparent); fill-opacity: .16; }
+.row { fill: color-mix(in srgb, var(--pick) calc(var(--lit, 0) * 100%), var(--tone, transparent));
+  fill-opacity: calc(.16 + var(--lit, 0) * .2); }
+.type, .anchor text { text-anchor: end; }
+.end, g[id^="r"] > .sign { text-anchor: middle; }
+path { fill: none; }
+.line { stroke: var(--tone, var(--line)); stroke-width: 1.25; }
+.removed > .line { stroke-dasharray: 5 4; }
+.removed > .line, .changed > .line, .added > .line { stroke-width: 2; }
+
+/* Picking: the picked item and what it connects to are lit, everything else fades. */
+[tabindex] { cursor: pointer; outline: none; }
+g[tabindex]:focus { --lit: 1; }
+g[id^="t"]:focus-within { --near: 1; }
+.glow { stroke: var(--pick); stroke-width: 12; stroke-opacity: calc(var(--lit, 0) * .4); }
+g[id^="t"]:focus > .card { stroke: var(--pick); stroke-width: 4; }
+g[id^="t"]:focus > g { --lit: 0; }
+li a { background: color-mix(in srgb, var(--pick) calc(var(--lit, 0) * 30%), transparent); }
+g[id^="r"]:hover > .line { stroke-width: 4; }
+g[id^="c"]:hover > .row { fill: var(--pick); }
+g[id^="t"]:hover > .card { stroke-width: 2.5; }
+@media (max-width: 700px) { body { grid-template: 40vh 1fr / 1fr; } }
+svg:has(g:focus) g[id^="r"] { opacity: calc(.1 + var(--lit, 0)); }
+svg:has(g:focus) g[id^="t"] { opacity: calc(.3 + var(--near, 0)); }
+body:has(#c-daily_sales-location_id:focus) { #c-locations-location_id, #r-daily_sales-location_id-locations { --lit: 1; } #t-daily_sales, #t-locations { --near: 1; } }
+body:has(#c-locations-location_id:focus) { #c-daily_sales-location_id, #c-orders-location_id, #r-daily_sales-location_id-locations, #r-orders-location_id-locations { --lit: 1; } #t-daily_sales, #t-locations, #t-orders { --near: 1; } }
+body:has(#c-orders-location_id:focus) { #c-locations-location_id, #r-orders-location_id-locations { --lit: 1; } #t-locations, #t-orders { --near: 1; } }
+body:has(#r-daily_sales-location_id-locations:focus) { #c-daily_sales-location_id, #c-locations-location_id, #i-r-daily_sales-location_id-locations { --lit: 1; } #t-daily_sales, #t-locations { --near: 1; } }
+body:has(#r-orders-location_id-locations:focus) { #c-locations-location_id, #c-orders-location_id, #i-r-orders-location_id-locations { --lit: 1; } #t-locations, #t-orders { --near: 1; } }
+body:has(#t-daily_sales:focus) { #c-locations-location_id, #i-t-daily_sales, #r-daily_sales-location_id-locations { --lit: 1; } #t-daily_sales, #t-locations { --near: 1; } }
+body:has(#t-locations:focus) { #c-daily_sales-location_id, #c-orders-location_id, #i-t-locations, #r-daily_sales-location_id-locations, #r-orders-location_id-locations { --lit: 1; } #t-daily_sales, #t-locations, #t-orders { --near: 1; } }
+body:has(#t-orders:focus) { #c-locations-location_id, #i-t-orders, #r-orders-location_id-locations { --lit: 1; } #t-locations, #t-orders { --near: 1; } }
+body:has(#t-products:focus) { #i-t-products { --lit: 1; } }
+body:has(#t-supplies:focus) { #i-t-supplies { --lit: 1; } }
+</style>
+</head>
+<body>
+<nav>
+<h1>ERD changes</h1>
+<label><input type="checkbox" id="fit"> Fit diagram to window</label>
+<p>Click a table, column or line to see what it connects to.</p>
+<table>
+<tr><th scope="row"></th><th class="removed" scope="col" aria-label="removed">−</th><th class="changed" scope="col" aria-label="changed">~</th><th class="added" scope="col" aria-label="added">+</th></tr>
+<tr><th scope="row">Tables</th><td class="removed">1</td><td class="changed">1</td><td class="added">1</td></tr>
+<tr><th scope="row">Columns</th><td class="removed">7</td><td class="changed">1</td><td class="added">5</td></tr>
+<tr><th scope="row">Relationships</th><td class="">0</td><td class="">0</td><td class="added">2</td></tr>
+</table>
+<details id="removed" open>
+<summary class="removed"><h2>− Removed <a class="anchor" href="#removed" title="Link to this">¶</a><small>1</small></h2></summary>
+<ul>
+<li><a id="i-t-supplies" href="#t-supplies">supplies</a></li>
+</ul>
+</details>
+<details id="changed" open>
+<summary class="changed"><h2>~ Changed <a class="anchor" href="#changed" title="Link to this">¶</a><small>1</small></h2></summary>
+<ul>
+<li><a id="i-t-products" href="#t-products">products<span> <b class="removed">−1</b> <b class="changed">~1</b> <b class="added">+1</b></span></a></li>
+</ul>
+</details>
+<details id="added" open>
+<summary class="added"><h2>+ Added <a class="anchor" href="#added" title="Link to this">¶</a><small>3</small></h2></summary>
+<ul>
+<li><a id="i-t-daily_sales" href="#t-daily_sales">daily_sales</a></li>
+<li><a id="i-r-daily_sales-location_id-locations" href="#r-daily_sales-location_id-locations">daily_sales → locations</a></li>
+<li><a id="i-r-orders-location_id-locations" href="#r-orders-location_id-locations">orders → locations</a></li>
+</ul>
+</details>
+<details id="unchanged">
+<summary class=""><h2>Connected, unchanged <a class="anchor" href="#unchanged" title="Link to this">¶</a><small>2</small></h2></summary>
+<ul>
+<li><a id="i-t-locations" href="#t-locations">locations</a></li>
+<li><a id="i-t-orders" href="#t-orders">orders</a></li>
+</ul>
+</details>
+</nav>
+<main>
+<svg xmlns="http://www.w3.org/2000/svg" width="739" height="604" viewBox="-60 -60 739 604">
+<g id="r-daily_sales-location_id-locations" class="added" tabindex="-1"><title>daily_sales.location_id → locations.location_id added</title><path class="glow" d="M201 148 H201 C271 148 271 180 341 180"/><path class="line" d="M201 148 H201 C271 148 271 180 341 180"/><text class="end" x="213" y="144">1</text><text class="end" x="329" y="176">N</text><text class="sign" x="315" y="176">+</text><a class="anchor" href="#r-daily_sales-location_id-locations" tabindex="-1"><text x="229" y="144">¶</text></a></g>
+<g id="r-orders-location_id-locations" class="added" tabindex="-1"><title>orders.location_id → locations.location_id added</title><path class="glow" d="M201 148 H201 C271 148 271 56 341 56"/><path class="line" d="M201 148 H201 C271 148 271 56 341 56"/><text class="end" x="213" y="144">1</text><text class="end" x="329" y="52">N</text><text class="sign" x="315" y="52">+</text><a class="anchor" href="#r-orders-location_id-locations" tabindex="-1"><text x="229" y="144">¶</text></a></g>
+<g id="t-locations" class="" tabindex="-1"><rect class="card" x="0" y="92" width="201" height="76" rx="4"/><rect class="head" x="0" y="92" width="201" height="40" rx="4"/><text class="name" x="16" y="117">locations</text><a class="anchor" href="#t-locations" tabindex="-1"><text x="196" y="117">¶</text></a>
+<g id="c-locations-location_id" class="" tabindex="0" role="button"><rect class="row" x="0" y="138" width="201" height="20"/><text class="label" x="16" y="151.5">location_id</text><text class="type" x="185" y="151.5">varchar</text><a class="anchor" href="#c-locations-location_id" tabindex="-1"><text x="196" y="151.5">¶</text></a></g>
+</g>
+<g id="t-orders" class="" tabindex="-1"><rect class="card" x="341" y="0" width="201" height="76" rx="4"/><rect class="head" x="341" y="0" width="201" height="40" rx="4"/><text class="name" x="357" y="25">orders</text><a class="anchor" href="#t-orders" tabindex="-1"><text x="537" y="25">¶</text></a>
+<g id="c-orders-location_id" class="" tabindex="0" role="button"><rect class="row" x="341" y="46" width="201" height="20"/><text class="label" x="357" y="59.5">→ location_id</text><text class="type" x="526" y="59.5">varchar</text><a class="anchor" href="#c-orders-location_id" tabindex="-1"><text x="537" y="59.5">¶</text></a></g>
+</g>
+<g id="t-products" class="changed" tabindex="-1"><rect class="card" x="307.5" y="308" width="311.5" height="116" rx="4"/><rect class="head" x="307.5" y="308" width="311.5" height="40" rx="4"/><text class="name" x="323.5" y="333">~ products</text><a class="anchor" href="#t-products" tabindex="-1"><text x="614" y="333">¶</text></a>
+<g id="c-products-product_description" class="removed" tabindex="-1"><rect class="row" x="307.5" y="354" width="311.5" height="20"/><text class="sign" x="312.5" y="367.5">−</text><text class="label" x="323.5" y="367.5">product_description</text><text class="type" x="603" y="367.5">varchar</text><a class="anchor" href="#c-products-product_description" tabindex="-1"><text x="614" y="367.5">¶</text></a></g>
+<g id="c-products-product_price" class="changed" tabindex="-1"><rect class="row" x="307.5" y="374" width="311.5" height="20"/><text class="sign" x="312.5" y="387.5">~</text><text class="label" x="323.5" y="387.5">product_price</text><text class="type" x="603" y="387.5">decimal(16,2) → double</text><a class="anchor" href="#c-products-product_price" tabindex="-1"><text x="614" y="387.5">¶</text></a></g>
+<g id="c-products-is_premium" class="added" tabindex="-1"><rect class="row" x="307.5" y="394" width="311.5" height="20"/><text class="sign" x="312.5" y="407.5">+</text><text class="label" x="323.5" y="407.5">is_premium</text><text class="type" x="603" y="407.5">boolean</text><a class="anchor" href="#c-products-is_premium" tabindex="-1"><text x="614" y="407.5">¶</text></a></g>
+</g>
+<g id="t-supplies" class="removed" tabindex="-1"><rect class="card" x="0" y="308" width="259.5" height="176" rx="4"/><rect class="head" x="0" y="308" width="259.5" height="40" rx="4"/><text class="name" x="16" y="333">− supplies</text><a class="anchor" href="#t-supplies" tabindex="-1"><text x="254.5" y="333">¶</text></a>
+<g id="c-supplies-supply_uuid" class="removed" tabindex="-1"><rect class="row" x="0" y="354" width="259.5" height="20"/><text class="sign" x="5" y="367.5">−</text><text class="label" x="16" y="367.5">supply_uuid</text><text class="type" x="243.5" y="367.5">varchar</text><a class="anchor" href="#c-supplies-supply_uuid" tabindex="-1"><text x="254.5" y="367.5">¶</text></a></g>
+<g id="c-supplies-supply_id" class="removed" tabindex="-1"><rect class="row" x="0" y="374" width="259.5" height="20"/><text class="sign" x="5" y="387.5">−</text><text class="label" x="16" y="387.5">supply_id</text><text class="type" x="243.5" y="387.5">varchar</text><a class="anchor" href="#c-supplies-supply_id" tabindex="-1"><text x="254.5" y="387.5">¶</text></a></g>
+<g id="c-supplies-product_id" class="removed" tabindex="-1"><rect class="row" x="0" y="394" width="259.5" height="20"/><text class="sign" x="5" y="407.5">−</text><text class="label" x="16" y="407.5">product_id</text><text class="type" x="243.5" y="407.5">varchar</text><a class="anchor" href="#c-supplies-product_id" tabindex="-1"><text x="254.5" y="407.5">¶</text></a></g>
+<g id="c-supplies-supply_name" class="removed" tabindex="-1"><rect class="row" x="0" y="414" width="259.5" height="20"/><text class="sign" x="5" y="427.5">−</text><text class="label" x="16" y="427.5">supply_name</text><text class="type" x="243.5" y="427.5">varchar</text><a class="anchor" href="#c-supplies-supply_name" tabindex="-1"><text x="254.5" y="427.5">¶</text></a></g>
+<g id="c-supplies-supply_cost" class="removed" tabindex="-1"><rect class="row" x="0" y="434" width="259.5" height="20"/><text class="sign" x="5" y="447.5">−</text><text class="label" x="16" y="447.5">supply_cost</text><text class="type" x="243.5" y="447.5">decimal(16,2)</text><a class="anchor" href="#c-supplies-supply_cost" tabindex="-1"><text x="254.5" y="447.5">¶</text></a></g>
+<g id="c-supplies-is_perishable_supply" class="removed" tabindex="-1"><rect class="row" x="0" y="454" width="259.5" height="20"/><text class="sign" x="5" y="467.5">−</text><text class="label" x="16" y="467.5">is_perishable_supply</text><text class="type" x="243.5" y="467.5">boolean</text><a class="anchor" href="#c-supplies-is_perishable_supply" tabindex="-1"><text x="254.5" y="467.5">¶</text></a></g>
+</g>
+<g id="t-daily_sales" class="added" tabindex="-1"><rect class="card" x="341" y="124" width="214" height="136" rx="4"/><rect class="head" x="341" y="124" width="214" height="40" rx="4"/><text class="name" x="357" y="149">+ daily_sales</text><a class="anchor" href="#t-daily_sales" tabindex="-1"><text x="550" y="149">¶</text></a>
+<g id="c-daily_sales-location_id" class="added" tabindex="0" role="button"><rect class="row" x="341" y="170" width="214" height="20"/><text class="sign" x="346" y="183.5">+</text><text class="label" x="357" y="183.5">→ location_id</text><text class="type" x="539" y="183.5">varchar</text><a class="anchor" href="#c-daily_sales-location_id" tabindex="-1"><text x="550" y="183.5">¶</text></a></g>
+<g id="c-daily_sales-sales_date" class="added" tabindex="-1"><rect class="row" x="341" y="190" width="214" height="20"/><text class="sign" x="346" y="203.5">+</text><text class="label" x="357" y="203.5">sales_date</text><text class="type" x="539" y="203.5">date</text><a class="anchor" href="#c-daily_sales-sales_date" tabindex="-1"><text x="550" y="203.5">¶</text></a></g>
+<g id="c-daily_sales-order_count" class="added" tabindex="-1"><rect class="row" x="341" y="210" width="214" height="20"/><text class="sign" x="346" y="223.5">+</text><text class="label" x="357" y="223.5">order_count</text><text class="type" x="539" y="223.5">bigint</text><a class="anchor" href="#c-daily_sales-order_count" tabindex="-1"><text x="550" y="223.5">¶</text></a></g>
+<g id="c-daily_sales-revenue" class="added" tabindex="-1"><rect class="row" x="341" y="230" width="214" height="20"/><text class="sign" x="346" y="243.5">+</text><text class="label" x="357" y="243.5">revenue</text><text class="type" x="539" y="243.5">decimal(38,2)</text><a class="anchor" href="#c-daily_sales-revenue" tabindex="-1"><text x="550" y="243.5">¶</text></a></g>
+</g>
+</svg>
+</main>
+</body>
+</html>

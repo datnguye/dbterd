@@ -165,3 +165,86 @@ foreign keys, data types, and descriptions — all sourced from the same payload
 array:
 
 ![dbt-docs model page showing column-level detail from the JSON payload](./../../../assets/images/json-dbt-docs-model.png)
+
+## 6. (Optional) Diff it in a pull request
+
+[dbterd-diff](https://github.com/datnguye/dbterd-diff) compares two of these payloads and reports the
+added, removed and changed tables, columns and relationships, so nobody has to spot a missing
+foreign key by squinting:
+
+```bash
+pip install dbterd-diff
+dbterd run -ad path/to/main/target -t json -enf table -o . -ofn base.json
+dbterd run -ad target -t json -enf table -o . -ofn head.json
+dbterd-diff base.json head.json
+```
+
+Use the same options on both sides, and have a `catalog.json` on both or neither.
+
+See the [HTML diff](./../../../assets/erd-diff/jaffle-shop.html) from a
+[sample run](https://github.com/datnguye/dbterd-diff/actions/runs/47073626255) on Jaffle Shop.
+
+To get that as a comment on every pull request, copy this file into your dbt project's repo. It uses
+DuckDB, so there are no secrets to set up:
+
+```yaml
+# .github/workflows/erd-diff.yml
+name: ERD diff
+
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  erd-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install dbt==2.0.14 "dbterd[info-schema]==1.36.0" dbterd-diff==0.1.1
+      - name: Compare the ERD before and after the pull request
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}
+        run: |
+          echo 'erd: {target: ci, outputs: {ci: {type: duckdb, path: ci.duckdb}}}' > "$DBT_PROFILES_DIR/profiles.yml"
+          export_erd() {
+            git checkout -qf "$1"
+            rm -rf target
+            dbt deps --profile erd
+            dbt compile --profile erd --static-analysis strict --generate-info-schema || true
+            dbterd run -ad target --info-schema -t json -enf table -o "$RUNNER_TEMP" -ofn "$2.json"
+          }
+          export_erd "$GITHUB_SHA^1" base
+          export_erd "$GITHUB_SHA" head
+          cd "$RUNNER_TEMP"
+          dbterd-diff base.json head.json .
+          cat erd-diff.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        id: page
+        with:
+          path: ${{ runner.temp }}/erd-diff.html
+          archive: false
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGE: ${{ steps.page.outputs.artifact-url }}
+        run: |
+          printf '\n[Open the full diagram](%s)\n' "$PAGE" >> "$RUNNER_TEMP/erd-diff.md"
+          gh pr comment ${{ github.event.number }} --body-file "$RUNNER_TEMP/erd-diff.md" --edit-last --create-if-none
+```
+
+With dbt v2, `dbt compile` works out every column and its data type from your SQL, and
+[`--info-schema`](./../cli-references.md#dbterd-run-info-schema) reads them. Nothing gets built. `|| true`
+is there because strict analysis can be fussy about SQL your warehouse is perfectly happy with; a model it
+rejects may show up without data types.
+
+!!! note "dbt needs to see your source tables"
+    Seeds work as they are. Load any other sources into `ci.duckdb` before the compare step, or you'll
+    only get the columns from your YAML files, with no data types. If your SQL is written for another
+    warehouse, use that warehouse's profile instead.
