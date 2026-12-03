@@ -1,0 +1,33 @@
+:root {
+    --pdoc-background: #212529;
+}
+
+.pdoc {
+    --text: #f7f7f7;
+    --muted: #9d9d9d;
+    --link: #58a6ff;
+    --link-hover: #3989ff;
+    --code: #333;
+    --active: #555;
+
+    --accent: #343434;
+    --accent2: #555;
+
+    --nav-hover: rgba(0, 0, 0, 0.1);
+    --name: #77C1FF;
+    --def: #0cdd0c;
+    --annotation: #00c037;
+}
+
+/* draw.io showcase: framed diagrams that follow the dark scheme, the way draw.io's own dark mode does it
+   (invert, then rotate hues back so each subject-area colour keeps its identity) */
+.drawio-embed {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+[data-md-color-scheme="slate"] .drawio-embed > div,
+[data-md-color-scheme="slate"] img.drawio-snapshot {
+  filter: invert(0.9) hue-rotate(180deg);
+}
