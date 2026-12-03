@@ -5,7 +5,7 @@
 # Output Settings
 # ---------------
 # Target platform for diagram generation
-# Available options: dbml, mermaid, plantuml, graphviz, d2, drawdb
+# Available options: dbml, mermaid, plantuml, graphviz, d2, drawdb, drawio
 target: {default_target}
 
 # Output directory path (default: ./target)

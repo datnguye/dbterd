@@ -16,6 +16,7 @@ TARGET_OUTPUT_FILENAME = {
     "plantuml": "output.plantuml",
     "d2": "output.d2",
     "drawdb": "output.ddb",
+    "drawio": "output.drawio",
     "graphviz": "output.graphviz",
 }
 
@@ -93,6 +94,7 @@ class TestDbterdRun:
             ("model-contract", "d2", "model_contract", [], "output.d2"),
             ("model-contract", "drawdb", "model_contract", [], "output.ddb"),
             ("model-contract", "graphviz", "model_contract", [], "output.graphviz"),
+            ("model-contract", "drawio", "model_contract", [], "output.drawio"),
         ],
     )
     def test_run_and_compare_output(

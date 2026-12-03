@@ -1,0 +1,700 @@
+<mxfile host="dbterd">
+  <diagram id="dbterd" name="ERD">
+    <mxGraphModel grid="1" gridSize="4" page="0" background="#f5f5f5">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="r0" value="order_to_location" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#5a6580;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t3-c0" target="t6-c1">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="323" y="196.0" />
+              <mxPoint x="323" y="76.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r0-src" value="1" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;fontStyle=1;align=center;fillColor=#f5f5f5;" vertex="1" connectable="0" parent="r0">
+          <mxGeometry as="geometry" x="-1" width="24" height="12" relative="1">
+            <mxPoint as="offset" x="6" y="-6" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r0-dst" value="N" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;fontStyle=1;align=center;fillColor=#f5f5f5;" vertex="1" connectable="0" parent="r0">
+          <mxGeometry as="geometry" x="1" width="24" height="12" relative="1">
+            <mxPoint as="offset" x="-30" y="-6" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1" value="segment_order_to_customer_segment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#5a6580;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t1-c0" target="t2-c1">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="422" y="616.0" />
+              <mxPoint x="422" y="616.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1-src" value="1" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;fontStyle=1;align=center;fillColor=#f5f5f5;" vertex="1" connectable="0" parent="r1">
+          <mxGeometry as="geometry" x="-1" width="24" height="12" relative="1">
+            <mxPoint as="offset" x="6" y="-6" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r1-dst" value="N" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;fontStyle=1;align=center;fillColor=#f5f5f5;" vertex="1" connectable="0" parent="r1">
+          <mxGeometry as="geometry" x="1" width="24" height="12" relative="1">
+            <mxPoint as="offset" x="-30" y="-6" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t0" value="model.jaffle_shop.customers" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="820.0" width="275" height="240" />
+        </mxCell>
+        <mxCell id="t0-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="16" y="8" width="243" height="12" />
+        </mxCell>
+        <mxCell id="t0-c0" value="customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="49" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="49" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c1" value="customer_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="69" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="69" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c2" value="count_lifetime_orders" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="89" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c2-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="89" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c3" value="first_ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="109" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c3-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="109" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c4" value="last_ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="129" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c4-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="129" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c5" value="lifetime_spend_pretax" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="149" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c5-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="149" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c6" value="lifetime_tax_paid" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="169" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c6-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="169" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c7" value="lifetime_spend" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="189" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c7-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="189" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c8" value="customer_type" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="209" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t0-c8-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
+          <mxGeometry as="geometry" x="0" y="209" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t1" value="model.jaffle_shop.dim_customer_segment" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="560.0" width="374" height="120" />
+        </mxCell>
+        <mxCell id="t1-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="16" y="8" width="342" height="12" />
+        </mxCell>
+        <mxCell id="t1-c0" value="# customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="49" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t1-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="49" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t1-c1" value="# segment_code" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="69" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t1-c1-t" value="varchar" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="69" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t1-c2" value="lifetime_order_count" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="89" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t1-c2-t" value="bigint" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t1">
+          <mxGeometry as="geometry" x="0" y="89" width="374" height="14" />
+        </mxCell>
+        <mxCell id="t2" value="model.jaffle_shop.fct_customer_segment_orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="635" y="540.0" width="437" height="160" />
+        </mxCell>
+        <mxCell id="t2-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="16" y="8" width="405" height="12" />
+        </mxCell>
+        <mxCell id="t2-c0" value="# order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="49" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="49" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c1" value="→ customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="69" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="69" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c2" value="→ segment_code" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="89" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c2-t" value="varchar" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="89" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c3" value="ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="109" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c3-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="109" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c4" value="order_total" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="129" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t2-c4-t" value="numeric" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
+          <mxGeometry as="geometry" x="0" y="129" width="437" height="14" />
+        </mxCell>
+        <mxCell id="t3" value="model.jaffle_shop.locations" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="140.0" width="275" height="140" />
+        </mxCell>
+        <mxCell id="t3-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="16" y="8" width="243" height="12" />
+        </mxCell>
+        <mxCell id="t3-c0" value="# location_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="49" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="49" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c1" value="location_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="69" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="69" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c2" value="tax_rate" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="89" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c2-t" value="float" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="89" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c3" value="opened_date" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="109" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t3-c3-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t3">
+          <mxGeometry as="geometry" x="0" y="109" width="275" height="14" />
+        </mxCell>
+        <mxCell id="t4" value="model.jaffle_shop.metricflow_time_spine" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="404" y="820.0" width="383" height="80" />
+        </mxCell>
+        <mxCell id="t4-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t4">
+          <mxGeometry as="geometry" x="16" y="8" width="351" height="12" />
+        </mxCell>
+        <mxCell id="t4-c0" value="date_day" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t4">
+          <mxGeometry as="geometry" x="0" y="49" width="383" height="14" />
+        </mxCell>
+        <mxCell id="t4-c0-t" value="date" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t4">
+          <mxGeometry as="geometry" x="0" y="49" width="383" height="14" />
+        </mxCell>
+        <mxCell id="t5" value="model.jaffle_shop.order_items" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="907" y="820.0" width="293" height="240" />
+        </mxCell>
+        <mxCell id="t5-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="16" y="8" width="261" height="12" />
+        </mxCell>
+        <mxCell id="t5-c0" value="order_item_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="49" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="49" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c1" value="order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="69" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="69" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c2" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="89" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="89" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c3" value="ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="109" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c3-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="109" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c4" value="product_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="129" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c4-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="129" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c5" value="product_price" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="149" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c5-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="149" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c6" value="is_food_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="169" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c6-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="169" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c7" value="is_drink_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="189" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c7-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="189" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c8" value="supply_cost" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="209" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t5-c8-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
+          <mxGeometry as="geometry" x="0" y="209" width="293" height="14" />
+        </mxCell>
+        <mxCell id="t6" value="model.jaffle_shop.orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="536" y="0.0" width="259" height="420" />
+        </mxCell>
+        <mxCell id="t6-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="16" y="8" width="227" height="12" />
+        </mxCell>
+        <mxCell id="t6-c0" value="# order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="49" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="49" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c1" value="→ location_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="69" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="69" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c2" value="customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="89" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="89" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c3" value="subtotal_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="109" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c3-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="109" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c4" value="tax_paid_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="129" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="129" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c5" value="order_total_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="149" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c5-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="149" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c6" value="subtotal" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="169" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c6-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="169" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c7" value="tax_paid" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="189" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c7-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="189" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c8" value="order_total" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="209" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c8-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="209" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c9" value="ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="229" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c9-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="229" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c10" value="order_cost" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="249" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c10-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="249" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c11" value="order_items_subtotal" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="269" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c11-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="269" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c12" value="count_food_items" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="289" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c12-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="289" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c13" value="count_drink_items" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="309" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c13-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="309" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c14" value="count_order_items" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="329" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c14-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="329" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c15" value="is_food_order" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="349" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c15-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="349" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c16" value="is_drink_order" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="369" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c16-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="369" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c17" value="customer_order_number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="389" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t6-c17-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t6">
+          <mxGeometry as="geometry" x="0" y="389" width="259" height="14" />
+        </mxCell>
+        <mxCell id="t7" value="model.jaffle_shop.products" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1329" y="820.0" width="266" height="200" />
+        </mxCell>
+        <mxCell id="t7-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="16" y="8" width="234" height="12" />
+        </mxCell>
+        <mxCell id="t7-c0" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="49" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="49" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c1" value="product_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="69" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="69" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c2" value="product_type" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="89" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="89" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c3" value="product_description" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="109" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c3-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="109" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c4" value="product_price" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="129" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="129" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c5" value="is_food_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="149" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c5-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="149" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c6" value="is_drink_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="169" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t7-c6-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t7">
+          <mxGeometry as="geometry" x="0" y="169" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t8" value="model.jaffle_shop.stg_customers" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="404" y="960.0" width="311" height="100" />
+        </mxCell>
+        <mxCell id="t8-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t8">
+          <mxGeometry as="geometry" x="16" y="8" width="279" height="12" />
+        </mxCell>
+        <mxCell id="t8-c0" value="customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t8">
+          <mxGeometry as="geometry" x="0" y="49" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t8-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t8">
+          <mxGeometry as="geometry" x="0" y="49" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t8-c1" value="customer_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t8">
+          <mxGeometry as="geometry" x="0" y="69" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t8-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t8">
+          <mxGeometry as="geometry" x="0" y="69" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9" value="model.jaffle_shop.stg_locations" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="404" y="1120.0" width="311" height="140" />
+        </mxCell>
+        <mxCell id="t9-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="16" y="8" width="279" height="12" />
+        </mxCell>
+        <mxCell id="t9-c0" value="location_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="49" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="49" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c1" value="location_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="69" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="69" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c2" value="tax_rate" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="89" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c2-t" value="float" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="89" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c3" value="opened_date" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="109" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t9-c3-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t9">
+          <mxGeometry as="geometry" x="0" y="109" width="311" height="14" />
+        </mxCell>
+        <mxCell id="t10" value="model.jaffle_shop.stg_order_items" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1329" y="1080.0" width="329" height="120" />
+        </mxCell>
+        <mxCell id="t10-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="16" y="8" width="297" height="12" />
+        </mxCell>
+        <mxCell id="t10-c0" value="order_item_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="49" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t10-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="49" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t10-c1" value="order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="69" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t10-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="69" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t10-c2" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="89" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t10-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t10">
+          <mxGeometry as="geometry" x="0" y="89" width="329" height="14" />
+        </mxCell>
+        <mxCell id="t11" value="model.jaffle_shop.stg_orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="1120.0" width="284" height="260" />
+        </mxCell>
+        <mxCell id="t11-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="16" y="8" width="252" height="12" />
+        </mxCell>
+        <mxCell id="t11-c0" value="order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="49" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="49" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c1" value="location_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="69" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="69" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c2" value="customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="89" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="89" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c3" value="subtotal_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="109" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c3-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="109" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c4" value="tax_paid_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="129" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="129" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c5" value="order_total_cents" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="149" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c5-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="149" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c6" value="subtotal" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="169" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c6-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="169" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c7" value="tax_paid" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="189" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c7-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="189" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c8" value="order_total" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="209" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c8-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="209" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c9" value="ordered_at" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="229" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t11-c9-t" value="timestamp_ntz" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t11">
+          <mxGeometry as="geometry" x="0" y="229" width="284" height="14" />
+        </mxCell>
+        <mxCell id="t12" value="model.jaffle_shop.stg_products" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="907" y="1120.0" width="302" height="200" />
+        </mxCell>
+        <mxCell id="t12-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="16" y="8" width="270" height="12" />
+        </mxCell>
+        <mxCell id="t12-c0" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="49" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="49" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c1" value="product_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="69" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="69" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c2" value="product_type" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="89" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="89" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c3" value="product_description" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="109" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c3-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="109" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c4" value="product_price" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="129" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="129" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c5" value="is_food_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="149" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c5-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="149" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c6" value="is_drink_item" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="169" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t12-c6-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t12">
+          <mxGeometry as="geometry" x="0" y="169" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13" value="model.jaffle_shop.stg_supplies" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="404" y="1320.0" width="302" height="180" />
+        </mxCell>
+        <mxCell id="t13-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="16" y="8" width="270" height="12" />
+        </mxCell>
+        <mxCell id="t13-c0" value="supply_uuid" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="49" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="49" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c1" value="supply_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="69" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="69" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c2" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="89" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="89" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c3" value="supply_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="109" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c3-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="109" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c4" value="supply_cost" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="129" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="129" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c5" value="is_perishable_supply" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="149" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t13-c5-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t13">
+          <mxGeometry as="geometry" x="0" y="149" width="302" height="14" />
+        </mxCell>
+        <mxCell id="t14" value="model.jaffle_shop.supplies" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1329" y="1260.0" width="266" height="180" />
+        </mxCell>
+        <mxCell id="t14-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="16" y="8" width="234" height="12" />
+        </mxCell>
+        <mxCell id="t14-c0" value="supply_uuid" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="49" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c0-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="49" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c1" value="supply_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="69" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c1-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="69" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c2" value="product_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="89" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c2-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="89" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c3" value="supply_name" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="109" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c3-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="109" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c4" value="supply_cost" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="129" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c4-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="129" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c5" value="is_perishable_supply" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="149" width="266" height="14" />
+        </mxCell>
+        <mxCell id="t14-c5-t" value="boolean" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t14">
+          <mxGeometry as="geometry" x="0" y="149" width="266" height="14" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

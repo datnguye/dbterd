@@ -195,7 +195,7 @@ All CLI parameters can be configured in files. Here's the complete reference:
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `target` | string | `dbml` | Output format (dbml, mermaid, plantuml, graphviz, d2, drawdb) |
+| `target` | string | `dbml` | Output format (dbml, mermaid, plantuml, graphviz, d2, drawdb, drawio) |
 | `output` | string | `./target` | Output directory path |
 | `output-file-name` | string | - | Custom output file name |
 

@@ -14,6 +14,7 @@ The existing adapters live in `dbterd/adapters/targets/` and include:
 - **GraphViz** - DOT language for graph visualization
 - **D2** - Modern declarative diagramming
 - **DrawDB** - JSON format for DrawDB tool
+- **Draw.io** - diagrams.net XML with a relationship-aware layout
 
 ## Quick Start
 
