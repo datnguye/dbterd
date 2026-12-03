@@ -121,14 +121,19 @@ class TestTables:
 
 class TestTestRelationship:
     def test_skipped_tests(self):
-        test = {"node_unique_id": "model.pkg.a", "arguments": {"column_name": "x", "field": "y"}}
+        test = {
+            "node_unique_id": "model.pkg.a",
+            "test_name": "relationships",
+            "arguments": {"column_name": "x", "field": "y"},
+        }
         info = _info(
             dbt_data_tests=[
                 {**test, "unique_id": "test.pkg.relationships_self"},
                 {**test, "unique_id": "test.pkg.relationships_orphan"},
                 {**test, "unique_id": "test.pkg.relationships_ignored", "meta": {"ignore_in_erd": 1}},
                 {**test, "unique_id": "test.pkg.relationships_disabled", "enabled": False},
-                {**test, "unique_id": "test.pkg.not_null_a_x"},
+                {**test, "unique_id": "test.pkg.not_null_a_x", "test_name": "not_null"},
+                {**test, "unique_id": "test.pkg.not_null_concept_relationship_x", "test_name": "not_null"},
             ],
             dbt_edges=[
                 {"parent_unique_id": "model.pkg.a", "child_unique_id": f"test.pkg.relationships_{x}"}

@@ -363,6 +363,7 @@ Supported target, please visit [Generate the Targets](https://dbterd.datnguye.me
     dbterd run -t graphviz
     dbterd run -t plantuml
     dbterd run -t drawdb
+    dbterd run -t drawio
     ```
 
 === "Sample-specific examples"
@@ -406,7 +407,7 @@ In the advanced use case of `test_relationship`, the test name can be configurab
 In the above:
 
 - `algorithm_name` (Mandatory): `test_relationship` or `semantic`
-- `contains_test_name`: Configure the test name (detected with `contains` logic). Default to `relationship`
+- `contains_test_name`: Configure the test name (detected with `contains` logic). Default to `relationship`. It is matched against the generic test's own name, qualified by its package when it has one (e.g. `relationships`, `dbt_utils_relationships_where`, `dbt_constraints_foreign_key`), never against model or column names. With dbt Cloud metadata (`--dbt-cloud`), the package is not available, so only the test's own name is matched (e.g. use `relationships_where`, not `dbt_utils_relationships_where`)
 - `c_from`: Configure the test metadata attribute (1) for the foreign key column name(s). If (1)'s value is multiple columns, it will concat them all   with `_and` wording
       > NOTE: It always looking at the `column_name` attribute firstly
 - `c_to`: Configure the test metadata attribute (2) for the referenced column name(s). If (2)'s value is multiple columns, it will concat them all with `_and` wording. Default to `field`

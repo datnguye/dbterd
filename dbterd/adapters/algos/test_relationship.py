@@ -49,6 +49,22 @@ def _column_map(kwargs: dict, rule: dict[str, str]) -> tuple[list[str], list[str
     )
 
 
+def _matches_rule(rule_name: str, name: Optional[str], namespace: Optional[str] = None) -> bool:
+    """Tell whether a generic test is a relationship test, by its own (package-qualified) name.
+
+    Matching the unique id instead lets model and column names leak in: a model called
+    `concept_relationship` would turn its `not_null` tests into relationships.
+    """
+    identity = "_".join(part for part in (namespace, name) if part).lower()
+    return bool(name) and rule_name.lower() in identity
+
+
+def _node_matches_rule(node, rule_name: str) -> bool:
+    """Tell whether a manifest test node is a relationship test; singular tests have no `test_metadata`."""
+    metadata = getattr(node, "test_metadata", None)
+    return _matches_rule(rule_name, getattr(metadata, "name", None), getattr(metadata, "namespace", None))
+
+
 def _is_enabled(node) -> bool:
     """Tell whether a manifest node is enabled.
 
@@ -122,7 +138,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
             )
 
         rule = self.get_algo_rule(**kwargs)
-        test_nodes = self.get_test_nodes_by_rule_name(manifest=manifest, rule_name=rule.get("name").lower())
+        test_nodes = self.get_test_nodes_by_rule_name(manifest=manifest, rule_name=rule.get("name"))
 
         for test_node in test_nodes:
             nodes = manifest.nodes[test_node].depends_on.nodes or []
@@ -154,7 +170,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
                 type=self.get_relationship_type(manifest.nodes[x].meta.get(TEST_META_RELATIONSHIP_TYPE, "")),
                 relationship_label=manifest.nodes[x].meta.get("relationship_label"),
             )
-            for x in self.get_test_nodes_by_rule_name(manifest=manifest, rule_name=rule.get("name").lower())
+            for x in self.get_test_nodes_by_rule_name(manifest=manifest, rule_name=rule.get("name"))
             if self._has_parents(manifest.nodes[x], name=x)
         ]
 
@@ -181,7 +197,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
         for test in info.dbt_data_tests:
             meta = test.meta or {}
             if (
-                rule.get("name").lower() not in test.unique_id.lower()
+                not _matches_rule(rule.get("name"), test.test_name, test.test_definition_package)
                 or meta.get(TEST_META_IGNORE_IN_ERD, "0") != "0"
                 or test.enabled is False
             ):
@@ -227,7 +243,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
                 test_meta = test.get("node", {}).get("meta", {})
                 if (
                     test_id.startswith("test")
-                    and rule.get("name").lower() in test_id.lower()
+                    and _matches_rule(rule.get("name"), test.get("node", {}).get("testMetadata", {}).get("name"))
                     and test_meta is not None
                     and test_meta.get(TEST_META_IGNORE_IN_ERD, "0") == "0"
                 ):
@@ -290,8 +306,8 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
     def get_test_nodes_by_rule_name(self, manifest: Manifest, rule_name: str) -> list:
         """Get manifest nodes given the algo rule name.
 
-        Default algo rule name is `relationship`,
-        see `get_algo_rule` function for more details.
+        Default algo rule name is `relationship`, matched against the generic test's own name
+        (e.g. `relationships`, `dbt_utils_relationships_where`), see `get_algo_rule` for more details.
 
         Args:
             rule_name (str): Rule name
@@ -306,7 +322,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
             for x in manifest.nodes
             if (
                 x.startswith("test")
-                and rule_name in x.lower()
+                and _node_matches_rule(manifest.nodes[x], rule_name)
                 and manifest.nodes[x].meta.get(TEST_META_IGNORE_IN_ERD, "0") == "0"
                 and _is_enabled(manifest.nodes[x])
             )
