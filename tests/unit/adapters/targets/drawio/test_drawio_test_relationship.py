@@ -1,12 +1,17 @@
 import pytest
 
-from dbterd.adapters.targets.drawio import DrawioAdapter
+from dbterd.adapters.targets.drawio import PALETTE, DrawioAdapter
 from tests.unit.adapters.targets.drawio.factories import cells_by_id, geometry, ref, table
 
 
 ORDERS = table("orders", "order_id", "customer_id", types=("text",))
 CUSTOMERS = table("customers", "customer_id", resource_type="source")
 REF = ref("customers", "orders", "customer_id", "customer_id", kind="1n")
+
+
+def colors_of(tables: list, edges: list[tuple[str, str]]) -> dict[str, str]:
+    adapter = DrawioAdapter()
+    return adapter.get_colors(adapter.get_components(tables, adapter.get_neighbours(edges)), edges)
 
 
 class TestDrawioAdapter:
@@ -94,6 +99,14 @@ class TestDrawioAdapter:
         assert cells["t0-c0-t"].get("value") == ""
         assert DrawioAdapter.get_width(untyped) == 32 + int(48 * 6.5)
 
+    def test_short_bands_stack_into_columns_beside_the_tallest(self):
+        band = ({}, 100.0, 50.0, 0.0)
+        tall = ({}, 300.0, 400.0, 0.0)
+        ordered, positions = DrawioAdapter.pack_bands([band, tall, band, band, band], 1000)
+        assert ordered[0] is tall and positions[0] == (0, 0)
+        assert positions[1:4] == [(420.0, 0.0), (420.0, 170.0), (420.0, 340.0)]
+        assert positions[4] == (640.0, 0.0)
+
     def test_small_bands_share_a_shelf(self):
         tables = [table(n, "c0") for n in ("a", "b", "c", "d", "x", "y", "u", "v")]
         refs = [ref("a", "b"), ref("b", "c"), ref("c", "d"), ref("x", "y"), ref("u", "v")]
@@ -113,9 +126,31 @@ class TestDrawioAdapter:
         assert len(backward) == 1
         assert not backward[0].findall("mxGeometry/Array")
 
+    def test_only_very_tall_columns_wrap_keeping_order_and_balance(self):
+        tall = [table(f"t{i}", "c0", "c1") for i in range(60)]
+        wrapped = DrawioAdapter().wrap_columns([[table("hub", "c0")], tall, tall[:3]])
+        assert wrapped[0] == [wrapped[0][0]] and wrapped[-1] == tall[:3]
+        slices = wrapped[1:-1]
+        assert len(slices) > 1 and [t for part in slices for t in part] == tall
+        assert max(map(len, slices)) - min(map(len, slices)) <= 1
+
+    @pytest.mark.parametrize(
+        "y, direction, taken, expected",
+        [
+            (100, 1, [], 130),
+            (100, 1, [130], 142),
+            (100, -1, [85, 90], 73),
+            (40, 1, [], 40),
+        ],
+        ids=["jumps the card", "then clears a taken lane", "upwards past two lanes", "already free"],
+    )
+    def test_walk_lane_finds_the_nearest_free_height(self, y, direction, taken, expected):
+        assert DrawioAdapter.walk_lane(y, direction, [(90, 130)], taken) == expected
+
     def test_barycenter_ordering_uncrosses_edges(self):
         parents, children = [table("p1"), table("p2")], [table("c2"), table("c1")]
-        ordered = DrawioAdapter().order_columns([parents, children], [("p1", "c1"), ("p2", "c2"), ("p1", "lone")])
+        neighbours = DrawioAdapter.get_neighbours([("p1", "c1"), ("p2", "c2"), ("p1", "lone")])
+        ordered = DrawioAdapter.order_columns([parents, children], neighbours)
         assert [t.name for t in ordered[1]] == ["c1", "c2"]
 
     def test_each_parent_row_gets_its_own_channel(self):
@@ -130,6 +165,56 @@ class TestDrawioAdapter:
         tables = [table("tall", *(f"c{i}" for i in range(10))), table("s1"), table("s2"), table("s3")]
         layout = DrawioAdapter().get_layout(tables, [])
         assert layout["s3"]["x"] == layout["s1"]["x"] != layout["tall"]["x"]
+
+    def test_shared_hub_stays_neutral_and_splits_the_stars_it_joins(self):
+        edges = [("date", "f1"), ("a1", "f1"), ("a2", "f1"), ("date", "f2"), ("b1", "f2"), ("b2", "f2")]
+        colors = colors_of([table(n) for n in ("date", "f1", "a1", "a2", "f2", "b1", "b2", "lonely")], edges)
+        assert "date" not in colors and "lonely" not in colors
+        assert colors["f1"] == colors["a1"] == colors["a2"] != colors["f2"] == colors["b1"] == colors["b2"]
+
+    @pytest.mark.parametrize(
+        "edges",
+        [
+            [("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")],
+            [("d1", "fact"), ("d2", "fact"), ("d3", "fact")],
+            [("p", "c1"), ("p", "c2"), ("c1", "x"), ("c2", "x")],
+        ],
+        ids=["chain", "lone star", "diamond"],
+    )
+    def test_groups_without_a_splitting_hub_keep_one_color(self, edges):
+        names = sorted({name for edge in edges for name in edge})
+        colors = colors_of([table(n) for n in names], edges)
+        assert set(colors) == set(names) and len(set(colors.values())) == 1
+
+    def test_palette_wraps_around(self):
+        edges = [(f"p{i}", f"c{i}") for i in range(len(PALETTE) + 1)]
+        colors = colors_of([table(name) for edge in edges for name in edge], edges)
+        assert colors["p0"] == colors[f"p{len(PALETTE)}"] == PALETTE[0]
+
+    @pytest.mark.parametrize(
+        "color, base, amount, expected",
+        [
+            ("#000000", "#ffffff", 0.1, "#e6e6e6"),
+            ("#ffffff", "#000000", 0.5, "#808080"),
+            ("#1f6f7a", "#ffffff", 1, "#1f6f7a"),
+            ("#1f6f7a", "#ffffff", 0, "#ffffff"),
+        ],
+        ids=["tint", "shade", "all colour", "all base"],
+    )
+    def test_mix(self, color, base, amount, expected):
+        assert DrawioAdapter.mix(color, base, amount) == expected
+
+    @pytest.mark.parametrize(
+        "color, stroke, header, tag",
+        [("#1f6f7a", "#1f6f7a", "#d2e2e4", "#195962"), (None, "#2d3142", "#f4f4f6", "#4f5d75")],
+        ids=["colored", "neutral"],
+    )
+    def test_color_tints_header_border_and_tag(self, color, stroke, header, tag):
+        box = {**DrawioAdapter().get_layout([ORDERS], [])["orders"], "color": color}
+        container, tag_cell, *_ = DrawioAdapter().table_cells(ORDERS, box, set())
+        assert f"strokeColor={stroke};" in container.get("style")
+        assert f"fillColor={header};" in container.get("style")
+        assert f"fontColor={tag};" in tag_cell.get("style")
 
     @pytest.mark.parametrize(
         "method, item, expected_id",

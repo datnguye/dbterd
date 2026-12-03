@@ -4,11 +4,13 @@ This module converts parsed dbt artifacts into a draw.io (diagrams.net)
 XML document styled as an editorial ER diagram.
 """
 
-from collections import Counter
-from collections.abc import Iterable
+from bisect import bisect_left, bisect_right, insort
+from collections import Counter, deque
+from collections.abc import Iterable, Iterator
 from graphlib import TopologicalSorter
+import heapq
 import math
-from typing import ClassVar
+from typing import ClassVar, Optional
 from xml.etree import ElementTree as ET
 
 from dbterd.core.adapters.target import BaseTargetAdapter
@@ -40,20 +42,25 @@ STACK_GAP = GAP // 2
 CARD_ROOM = 48
 CHANNEL_STEP = 12
 BARYCENTER_SWEEPS = 4
+WRAP_SLACK = 3  # wrapping turns adjacent edges into detours, so only wrap columns far taller than a 16:9 band
 
+NEUTRAL_HEADER = "#f4f4f6"
+PALETTE = ("#1f6f7a", "#b3401c", "#3d4f99", "#5b6b1f", "#7a3e72", "#a05a00", "#2f6b4a", "#a33a4f")
+TINT = 0.2
+SHADE = 0.8
 TABLE_STYLE = (
     f"swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;{SANS}fontSize=14;"
     f"fontColor={INK};fontStyle=1;align=left;verticalAlign=bottom;spacingLeft={PADDING};spacingBottom=4;"
-    f"startSize=40;strokeColor={INK};strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;"
+    "startSize=40;strokeColor={stroke};strokeWidth=1;fillColor={header};swimlaneFillColor=#ffffff;"
     "swimlaneLine=1;collapsible=0;"
 )
-TAG_STYLE = f"{TEXT}{MONO}{MONO_SOURCE}fontSize=8;fontColor={MUTED};align=left;"
+TAG_STYLE = f"{TEXT}{MONO}{MONO_SOURCE}fontSize=8;fontColor={{tag}};align=left;"
 NAME_STYLE = f"{TEXT}{MONO}fontSize=10;fontColor={INK};align=left;spacingLeft={PADDING};"
 TYPE_STYLE = f"{TEXT}{MONO}fontSize=10;fontColor={MUTED};align=right;spacingRight={PADDING};"
 EDGE_STYLE = (
     f"edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor={MUTED};strokeWidth=1;"
     "endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;"
-    f"{MONO}fontSize=8;fontColor=#5a6580;"
+    f"{MONO}fontSize=8;fontColor={MUTED};"
     f"labelBackgroundColor={CANVAS};spacing=3;"
 )
 CARD_STYLE = f"{TEXT}{MONO}fontSize=10;fontColor={MUTED};fontStyle=1;align=center;fillColor={CANVAS};"
@@ -154,25 +161,114 @@ class DrawioAdapter(BaseTargetAdapter):
             neighbours.setdefault(child, set()).add(parent)
         return neighbours
 
-    def get_components(self, tables: list[Table], edges: list[tuple[str, str]]) -> list[list[Table]]:
+    @staticmethod
+    def get_parts(names: list[str], neighbours: dict[str, set[str]]) -> list[set[str]]:
+        """Split names into connected parts, walking only edges between the given names; order follows names."""
+        allowed, seen, parts = set(names), set(), []
+        for name in names:
+            if name in seen:
+                continue
+            part, stack = set(), [name]
+            while stack:
+                node = stack.pop()
+                if node not in part:
+                    part.add(node)
+                    stack.extend((neighbours.get(node, set()) & allowed) - part)
+            seen |= part
+            parts.append(part)
+        return parts
+
+    def get_components(self, tables: list[Table], neighbours: dict[str, set[str]]) -> list[list[Table]]:
         """Group related tables into connected components; unrelated tables are left out."""
+        part_of = {
+            name: index
+            for index, part in enumerate(self.get_parts([t.name for t in tables if t.name in neighbours], neighbours))
+            for name in part
+        }
+        components: list[list[Table]] = [[] for _ in set(part_of.values())]
+        for table in tables:
+            if table.name in part_of:
+                components[part_of[table.name]].append(table)
+        return components
+
+    def get_colors(self, components: list[list[Table]], edges: list[tuple[str, str]]) -> dict[str, str]:
+        """Colour each subject area: connected tables, with shared hubs (e.g. a conformed `dim_date`) cut out.
+
+        A root table (no parents, like a conformed dimension) with 2+ children is a hub if removing it
+        leaves 2+ parts of 2+ tables each; hubs stay neutral and every part is split again until no hub is
+        left. Facts and snowflake levels have parents, so a star keeps its colour around its fact, and
+        chains (one child each) never split. Each round finds every hub of a group with one DFS, so the
+        cost is O(n + e) per round rather than one walk per candidate.
+        """
         neighbours = self.get_neighbours(edges)
+        fanout = Counter(parent for parent, _ in edges)
+        children = {child for _, child in edges}
+        pending = deque({table.name for table in component} for component in components)
+        groups: list[set[str]] = []
+        while pending:
+            group = pending.popleft()
+            cuts = self.get_cut_sizes(sorted(group), neighbours)
+            hubs = {
+                name
+                for name in group
+                if fanout[name] >= 2 and name not in children and sum(size >= 2 for size in cuts[name]) >= 2
+            }
+            if hubs:
+                pending.extendleft(reversed(self.get_parts(sorted(group - hubs), neighbours)))
+            else:
+                groups.append(group)
+        return {name: PALETTE[index % len(PALETTE)] for index, group in enumerate(groups) for name in group}
 
-        component_of: dict[str, int] = {}
-        for table in tables:
-            if table.name in neighbours and table.name not in component_of:
-                label, stack = len(component_of), [table.name]
-                while stack:
-                    name = stack.pop()
-                    if name not in component_of:
-                        component_of[name] = label
-                        stack.extend(neighbours[name] - component_of.keys())
+    @staticmethod
+    def get_cut_sizes(names: list[str], neighbours: dict[str, set[str]]) -> dict[str, list[int]]:
+        """Return, for each table, the sizes of the parts left when it is removed: one DFS, O(n + e).
 
-        groups: dict[int, list[Table]] = {}
-        for table in tables:
-            if table.name in component_of:
-                groups.setdefault(component_of[table.name], []).append(table)
-        return list(groups.values())
+        Iterative Tarjan: a child subtree whose low link never climbs above its parent is cut off by
+        removing that parent; whatever is not in those subtrees stays together as one more part.
+        """
+        allowed = set(names)
+        disc: dict[str, int] = {}
+        low: dict[str, int] = {}
+        size: dict[str, int] = {}
+        cuts: dict[str, list[int]] = {name: [] for name in names}
+        for root in names:
+            if root in disc:
+                continue
+            tree = [root]
+            disc[root] = low[root] = len(disc)
+            size[root] = 1
+            stack: list[tuple[str, Optional[str], Iterator[str]]] = [
+                (root, None, iter(sorted(neighbours[root] & allowed)))
+            ]
+            while stack:
+                node, parent, pending = stack[-1]
+                child = next(pending, None)
+                if child is None:
+                    stack.pop()
+                    if parent is not None:
+                        low[parent] = min(low[parent], low[node])
+                        size[parent] += size[node]
+                        if low[node] >= disc[parent]:
+                            cuts[parent].append(size[node])
+                elif child in disc:
+                    if child != parent:
+                        low[node] = min(low[node], disc[child])
+                else:
+                    disc[child] = low[child] = len(disc)
+                    size[child] = 1
+                    tree.append(child)
+                    stack.append((child, node, iter(sorted(neighbours[child] & allowed))))
+            for name in tree:
+                rest = len(tree) - 1 - sum(cuts[name])
+                if rest:
+                    cuts[name].append(rest)
+        return cuts
+
+    @staticmethod
+    def mix(color: str, base: str, amount: float) -> str:
+        """Blend two #rrggbb colours: amount 0 gives base, 1 gives color (white base tints, black base shades)."""
+        pairs = ((int(color[i : i + 2], 16), int(base[i : i + 2], 16)) for i in (1, 3, 5))
+        return "#" + "".join(f"{round(b + (c - b) * amount):02x}" for c, b in pairs)
 
     @staticmethod
     def get_acyclic(edges: list[tuple[str, str]]) -> list[tuple[str, str]]:
@@ -225,10 +321,9 @@ class DrawioAdapter(BaseTargetAdapter):
                 ranks[parent] = max(ranks[parent], min(ranks[child] for child in children[parent]) - 1)
         return ranks
 
-    def order_columns(self, columns: list[list[Table]], edges: list[tuple[str, str]]) -> list[list[Table]]:
+    @staticmethod
+    def order_columns(columns: list[list[Table]], neighbours: dict[str, set[str]]) -> list[list[Table]]:
         """Reduce edge crossings: reorder each column by the mean position of its neighbours (barycenter sweeps)."""
-        neighbours = self.get_neighbours(edges)
-
         columns = [list(column) for column in columns]
         sweeps = [range(1, len(columns)), range(len(columns) - 2, -1, -1)] * BARYCENTER_SWEEPS
         for sweep in sweeps:
@@ -272,6 +367,7 @@ class DrawioAdapter(BaseTargetAdapter):
                     },
                     "gutter_x": x + column_width,
                     "column": index,
+                    "color": None,
                     "channels": {},
                     "corridors": {},
                     "inlets": {},
@@ -284,8 +380,8 @@ class DrawioAdapter(BaseTargetAdapter):
         """Lay out each connected group of tables as its own layered band, then grid the unrelated tables below.
 
         Inside a band, parents sit left of children (columns by rank) and column order is tuned to
-        cut crossings. Bands are shelf-packed, tallest first, and the grid fills the same width: one
-        canvas sized for 16:9 from the total area.
+        cut crossings. Bands are packed tallest first (see pack_bands) and the grid fills the same width:
+        one canvas sized for 16:9 from the total area.
         """
         ids = {table.name: idx for idx, table in enumerate(tables)}
         edges = self.get_edges(tables, relationships)
@@ -293,30 +389,20 @@ class DrawioAdapter(BaseTargetAdapter):
         labels = [len(ref.relationship_label or "") for ref in relationships]
         gutter = max(GAP, int(max(labels, default=0) * LABEL_CHAR_WIDTH) + 2 * CARD_ROOM)
 
-        bands = []
-        for component in self.get_components(tables, edges):
-            columns = self.wrap_columns(
-                self.order_columns(
-                    [
-                        [table for table in component if ranks[table.name] == level]
-                        for level in sorted({ranks[table.name] for table in component})
-                    ],
-                    edges,
-                )
-            )
-            column_of = {table.name: index for index, column in enumerate(columns) for table in column}
-            sources = self.get_sources(relationships, column_of)
-            skips = [ref for ref in relationships if self.is_skip(ref, column_of)]
-            inlets = Counter(column for _, column in self.get_inlet_keys(skips, column_of))
-            gaps = [
-                max(gutter, 2 * CARD_ROOM + CHANNEL_STEP * (len(sources.get(index, ())) - 1 + inlets[index + 1]))
-                for index in range(len(columns))
-            ]
-            band, _ = self.place(columns, 0, ids, gaps, center=True)
-            self.assign_channels(band, sources.values())
-            top, bottom = self.route_skips(band, skips)
-            width = max(box["x"] + box["width"] for box in band.values())
-            bands.append((band, width, bottom - top, top))
+        neighbours = self.get_neighbours(edges)
+        components = self.get_components(tables, neighbours)
+        colors = self.get_colors(components, edges)
+        component_of = {table.name: index for index, component in enumerate(components) for table in component}
+        refs_of: list[list[Ref]] = [[] for _ in components]
+        for ref in relationships:
+            parent, child = ref.table_map
+            if parent in component_of and component_of[parent] == component_of.get(child):
+                refs_of[component_of[parent]].append(ref)
+
+        bands = [
+            self.build_band(component, refs, ranks, neighbours, ids, gutter)
+            for component, refs in zip(components, refs_of)
+        ]
 
         placed = {name for band, *_ in bands for name in band}
         isolated = [table for table in tables if table.name not in placed]
@@ -325,28 +411,87 @@ class DrawioAdapter(BaseTargetAdapter):
         area = grid_area + sum((width + GAP) * (height + GAP) for _, width, height, _ in bands)
         canvas_width = math.sqrt(area * ASPECT)
 
-        layout: dict[str, dict] = {}
         shelf_width = max([canvas_width] + [width for _, width, _, _ in bands])
-        x = top = shelf_height = 0
-        for band, width, height, band_top in sorted(bands, key=lambda item: -item[2]):
-            if x and x + width > shelf_width:
-                x, top, shelf_height = 0, top + shelf_height + GAP, 0
-            self.shift(band, x, top - band_top)
+        layout: dict[str, dict] = {}
+        bottom = 0.0
+        for (band, _, height, band_top), (x, y) in zip(*self.pack_bands(bands, shelf_width)):
+            self.shift(band, x, y - band_top)
+            for name, box in band.items():
+                box["color"] = colors.get(name)
             layout |= band
-            x += width + GAP
-            shelf_height = max(shelf_height, height)
-        top = top + shelf_height + GAP if bands else 0
+            bottom = max(bottom, y + height + GAP)
+        return layout | self.place_grid(isolated, bottom, ids, shelf_width)
 
-        mean_width = sum(widths) / len(widths) if widths else 1
-        grid_columns = max(1, min(len(isolated), round(shelf_width / mean_width)))
+    @staticmethod
+    def pack_bands(
+        bands: list[tuple[dict[str, dict], float, float, float]], width: float
+    ) -> tuple[list[tuple[dict[str, dict], float, float, float]], list[tuple[float, float]]]:
+        """Place bands tallest first in one pass, O(B): each shelf opens with its tallest band, and the
+        following bands stack into columns beside it, up to that band's height, before a new shelf opens.
+
+        Returns the bands in placement order and the (x, y) of each.
+        """
+        ordered = sorted(bands, key=lambda item: -item[2])
+        positions: list[tuple[float, float]] = []
+        top = shelf_height = column_x = column_y = column_width = 0.0
+        for _, band_width, height, _ in ordered:
+            if positions and column_y and column_y + height > shelf_height:
+                column_x, column_y, column_width = column_x + column_width + GAP, 0.0, 0.0
+            if not positions or column_x + band_width > width:
+                top += shelf_height + GAP if positions else 0
+                positions.append((0, top))
+                shelf_height, column_x, column_y, column_width = height, band_width + GAP, 0.0, 0.0
+                continue
+            positions.append((column_x, top + column_y))
+            column_y += height + GAP
+            column_width = max(column_width, band_width)
+        return ordered, positions
+
+    def build_band(
+        self,
+        component: list[Table],
+        refs: list[Ref],
+        ranks: dict[str, int],
+        neighbours: dict[str, set[str]],
+        ids: dict[str, int],
+        gutter: float,
+    ) -> tuple[dict[str, dict], float, float, float]:
+        """Lay out one connected group at the origin: columns by rank, crossings cut, tall columns wrapped,
+        gutters sized for their channels, skipping edges routed around; return (band, width, height, top).
+        """
+        columns = self.wrap_columns(
+            self.order_columns(
+                [
+                    [table for table in component if ranks[table.name] == level]
+                    for level in sorted({ranks[table.name] for table in component})
+                ],
+                neighbours,
+            )
+        )
+        column_of = {table.name: index for index, column in enumerate(columns) for table in column}
+        sources = self.get_sources(refs, column_of)
+        skips = [ref for ref in refs if self.is_skip(ref, column_of)]
+        inlets = Counter(column for _, column in self.get_inlet_keys(skips, column_of))
+        gaps = [
+            max(gutter, 2 * CARD_ROOM + CHANNEL_STEP * (len(sources.get(index, ())) - 1 + inlets[index + 1]))
+            for index in range(len(columns))
+        ]
+        band, _ = self.place(columns, 0, ids, gaps, center=True)
+        self.assign_channels(band, sources.values())
+        top, bottom = self.route_skips(band, skips)
+        return band, max(box["x"] + box["width"] for box in band.values()), bottom - top, top
+
+    def place_grid(self, tables: list[Table], top: float, ids: dict[str, int], width: float) -> dict[str, dict]:
+        """Pack unrelated tables into as many columns as fit the width, each table into the shortest column."""
+        mean_width = sum(self.get_width(table) + GAP for table in tables) / len(tables) if tables else 1
+        grid_columns = max(1, min(len(tables), round(width / mean_width)))
         columns: list[list[Table]] = [[] for _ in range(grid_columns)]
-        heights = [0] * grid_columns
-        for table in isolated:
-            shortest = heights.index(min(heights))
-            columns[shortest].append(table)
-            heights[shortest] += self.get_height(table)
-        grid, _ = self.place(columns, top, ids, [GAP] * grid_columns)
-        return layout | grid
+        shortest_first = [(0, index) for index in range(grid_columns)]
+        for table in tables:
+            height, index = heapq.heappop(shortest_first)
+            columns[index].append(table)
+            heapq.heappush(shortest_first, (height + self.get_height(table), index))
+        return self.place(columns, top, ids, [GAP] * grid_columns)[0]
 
     @staticmethod
     def shift(band: dict[str, dict], dx: float, dy: float) -> None:
@@ -373,14 +518,15 @@ class DrawioAdapter(BaseTargetAdapter):
         return list(dict.fromkeys(pairs))
 
     def route_skips(self, band: dict[str, dict], skips: list[Ref]) -> tuple[float, float]:
-        """Route column-skipping edges around the band instead of behind its cards; return the band's vertical extent.
+        """Route column-skipping edges through free space instead of behind cards; return the band's vertical extent.
 
-        Each parent row gets a lane above or below the band, whichever is nearer, and one inlet bus in the
-        gutter left of each child column it reaches, so the edge runs: parent channel, lane, inlet bus, row.
+        Each parent row gets one corridor: the free height nearest to the row itself across the columns it
+        jumps (straight across when the row is already clear, else the nearest gap between stacked cards,
+        else above or below the band), and one inlet bus in the gutter left of each child column it reaches,
+        so the edge runs: parent channel, corridor, inlet bus, row.
         """
         top = min(box["y"] for box in band.values())
         bottom = max(box["y"] + box["height"] for box in band.values())
-        middle = (top + bottom) / 2
         routable = [
             ref
             for ref in skips
@@ -388,17 +534,27 @@ class DrawioAdapter(BaseTargetAdapter):
             and ref.column_map[1][0] in band[ref.table_map[1]]["rows"]
         ]
 
-        lanes: dict[bool, list[tuple[str, str]]] = {True: [], False: []}
+        spans: dict[int, list[tuple[float, float]]] = {}
+        for box in band.values():
+            spans.setdefault(box["column"], []).append(
+                (box["y"] - CHANNEL_STEP, box["y"] + box["height"] + CHANNEL_STEP)
+            )
+        reach: dict[tuple[str, str], int] = {}
         for ref in routable:
             source = (ref.table_map[0], ref.column_map[0][0])
-            above = band[source[0]]["rows"][source[1]] < middle
-            if source not in lanes[above]:
-                lanes[above].append(source)
-        for above, sources in lanes.items():
-            sources.sort(key=lambda source: band[source[0]]["rows"][source[1]], reverse=not above)
-            for k, (table, column) in enumerate(sources):
-                offset = CARD_ROOM / 2 + CHANNEL_STEP * k
-                band[table]["corridors"][column] = top - offset if above else bottom + offset
+            reach[source] = max(reach.get(source, 0), band[ref.table_map[1]]["column"])
+
+        taken: list[float] = []
+        for table, row in sorted(reach, key=lambda source: (band[source[0]]["rows"][source[1]], source)):
+            jumped = range(band[table]["column"] + 1, reach[(table, row)])
+            blocked = self.merge_spans(sorted(span for column in jumped for span in spans.get(column, ())))
+            preferred = band[table]["rows"][row]
+            lane = min(
+                (self.walk_lane(preferred, direction, blocked, taken) for direction in (-1, 1)),
+                key=lambda y: (abs(y - preferred), y),
+            )
+            insort(taken, lane)
+            band[table]["corridors"][row] = lane
 
         column_x = {box["column"]: box["x"] for box in band.values()}
         column_of = {name: box["column"] for name, box in band.items()}
@@ -410,18 +566,46 @@ class DrawioAdapter(BaseTargetAdapter):
             for k, (table, row) in enumerate(sources):
                 band[table]["inlets"][(row, column)] = column_x[column] - CARD_ROOM - CHANNEL_STEP * k
 
-        lane_depth = CARD_ROOM / 2 + CHANNEL_STEP * max(len(lanes[True]), len(lanes[False]))
-        return top - (lane_depth if lanes[True] else 0), bottom + (lane_depth if lanes[False] else 0)
+        return min([top] + [lane - CHANNEL_STEP for lane in taken]), max(
+            [bottom] + [lane + CHANNEL_STEP for lane in taken]
+        )
+
+    @staticmethod
+    def merge_spans(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        """Merge sorted, possibly overlapping (start, end) spans into disjoint ones."""
+        merged: list[tuple[float, float]] = []
+        for start, end in spans:
+            if merged and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+            else:
+                merged.append((start, end))
+        return merged
+
+    @staticmethod
+    def walk_lane(y: float, direction: int, blocked: list[tuple[float, float]], taken: list[float]) -> float:
+        """From y, move up (-1) or down (+1) to the first height outside every blocked span and a lane apart
+        from every taken corridor; each step jumps a whole span or lane, so the walk is short.
+        """
+        starts = [start for start, _ in blocked]
+        while True:
+            index = bisect_right(starts, y) - 1
+            if index >= 0 and blocked[index][0] < y < blocked[index][1]:
+                y = blocked[index][1] if direction > 0 else blocked[index][0]
+                continue
+            near = taken[bisect_right(taken, y - CHANNEL_STEP) : bisect_left(taken, y + CHANNEL_STEP)]
+            if not near:
+                return y
+            y = near[-1] + CHANNEL_STEP if direction > 0 else near[0] - CHANNEL_STEP
 
     def wrap_columns(self, columns: list[list[Table]]) -> list[list[Table]]:
-        """Split columns taller than the band's screen-shaped (16:9) height into side-by-side sub-columns.
+        """Split columns over WRAP_SLACK times the band's screen-shaped (16:9) height into side-by-side sub-columns.
 
         Order is kept, so each sub-column is a contiguous, height-balanced slice; edges into later
-        sub-columns skip a column and are routed around the band like any other skip.
+        sub-columns skip a column and are routed through free space like any other skip.
         """
         tables = [table for column in columns for table in column]
         area = sum((self.get_width(table) + GAP) * (self.get_height(table) + STACK_GAP) for table in tables)
-        limit = max([math.sqrt(area / ASPECT)] + [self.get_height(table) for table in tables])
+        limit = max([math.sqrt(area / ASPECT) * WRAP_SLACK] + [self.get_height(table) for table in tables])
         wrapped = []
         for column in columns:
             heights = [self.get_height(table) + STACK_GAP for table in column]
@@ -465,14 +649,16 @@ class DrawioAdapter(BaseTargetAdapter):
         return cell
 
     def table_cells(self, table: Table, box: dict, foreign_keys: set[str]) -> list[ET.Element]:
-        """Build the container, tag, and row cells of a table."""
-        table_id, width = box["id"], box["width"]
+        """Build the container, tag, and row cells of a table; its subject-area colour tints header, border and tag."""
+        table_id, width, color = box["id"], box["width"], box["color"]
+        header = self.mix(color, "#ffffff", TINT) if color else NEUTRAL_HEADER
+        table_style = TABLE_STYLE.format(stroke=color or INK, header=header)
         cells = [
-            self.vertex(table_id, table.name, TABLE_STYLE, "1", (box["x"], box["y"], width, box["height"])),
+            self.vertex(table_id, table.name, table_style, "1", (box["x"], box["y"], width, box["height"])),
             self.vertex(
                 f"{table_id}-tag",
                 table.resource_type.upper(),
-                TAG_STYLE,
+                TAG_STYLE.format(tag=self.mix(color, "#000000", SHADE) if color else MUTED),
                 table_id,
                 (PADDING, 8, width - 2 * PADDING, 12),
             ),

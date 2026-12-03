@@ -198,6 +198,15 @@ class TestDrawioStress:
         lefts = {diagram["boxes"][f"island_{i}_parent"][0] for i in range(5)}
         assert len(lefts) > 1
 
+    def test_subject_areas_get_distinct_colors_and_unrelated_tables_stay_neutral(self, diagram):
+        stroke = {
+            cell.get("value"): cell.get("style").split("strokeColor=")[1].split(";")[0]
+            for cell in diagram["cells"].values()
+            if cell.get("parent") == "1" and cell.get("vertex")
+        }
+        assert len({stroke["fct_sales"], stroke["dim_employee"], stroke["mart_roas"], stroke["seed_01"]}) == 4
+        assert stroke["seed_01"] == "#2d3142"
+
     def test_output_is_deterministic(self, diagram):
         tables, refs = build_warehouse()
         assert DrawioAdapter().build_erd(tables, refs) == diagram["xml"]

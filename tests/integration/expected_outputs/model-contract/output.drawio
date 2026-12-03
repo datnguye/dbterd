@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="r0" value="order_to_location" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#5a6580;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t3-c0" target="t6-c1">
+        <mxCell id="r0" value="order_to_location" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#4f5d75;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t3-c0" target="t6-c1">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="323" y="196.0" />
@@ -22,7 +22,7 @@
             <mxPoint as="offset" x="-30" y="-6" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="r1" value="segment_order_to_customer_segment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#5a6580;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t1-c0" target="t2-c1">
+        <mxCell id="r1" value="segment_order_to_customer_segment" style="edgeStyle=orthogonalEdgeStyle;rounded=1;arcSize=16;html=0;strokeColor=#4f5d75;strokeWidth=1;endArrow=none;startArrow=none;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontFamily=Geist Mono;fontSize=8;fontColor=#4f5d75;labelBackgroundColor=#f5f5f5;spacing=3;" edge="1" parent="1" source="t1-c0" target="t2-c1">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="422" y="616.0" />
@@ -100,10 +100,10 @@
         <mxCell id="t0-c8-t" value="text" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t0">
           <mxGeometry as="geometry" x="0" y="209" width="275" height="14" />
         </mxCell>
-        <mxCell id="t1" value="model.jaffle_shop.dim_customer_segment" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+        <mxCell id="t1" value="model.jaffle_shop.dim_customer_segment" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#1f6f7a;strokeWidth=1;fillColor=#d2e2e4;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="0" y="560.0" width="374" height="120" />
         </mxCell>
-        <mxCell id="t1-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t1">
+        <mxCell id="t1-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#195962;align=left;" vertex="1" parent="t1">
           <mxGeometry as="geometry" x="16" y="8" width="342" height="12" />
         </mxCell>
         <mxCell id="t1-c0" value="# customer_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t1">
@@ -124,10 +124,10 @@
         <mxCell id="t1-c2-t" value="bigint" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t1">
           <mxGeometry as="geometry" x="0" y="89" width="374" height="14" />
         </mxCell>
-        <mxCell id="t2" value="model.jaffle_shop.fct_customer_segment_orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+        <mxCell id="t2" value="model.jaffle_shop.fct_customer_segment_orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#1f6f7a;strokeWidth=1;fillColor=#d2e2e4;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="635" y="540.0" width="437" height="160" />
         </mxCell>
-        <mxCell id="t2-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t2">
+        <mxCell id="t2-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#195962;align=left;" vertex="1" parent="t2">
           <mxGeometry as="geometry" x="16" y="8" width="405" height="12" />
         </mxCell>
         <mxCell id="t2-c0" value="# order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t2">
@@ -160,10 +160,10 @@
         <mxCell id="t2-c4-t" value="numeric" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t2">
           <mxGeometry as="geometry" x="0" y="129" width="437" height="14" />
         </mxCell>
-        <mxCell id="t3" value="model.jaffle_shop.locations" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+        <mxCell id="t3" value="model.jaffle_shop.locations" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#b3401c;strokeWidth=1;fillColor=#f0d9d2;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="0" y="140.0" width="275" height="140" />
         </mxCell>
-        <mxCell id="t3-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t3">
+        <mxCell id="t3-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#8f3316;align=left;" vertex="1" parent="t3">
           <mxGeometry as="geometry" x="16" y="8" width="243" height="12" />
         </mxCell>
         <mxCell id="t3-c0" value="# location_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t3">
@@ -262,10 +262,10 @@
         <mxCell id="t5-c8-t" value="number" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#4f5d75;align=right;spacingRight=16;" vertex="1" parent="t5">
           <mxGeometry as="geometry" x="0" y="209" width="293" height="14" />
         </mxCell>
-        <mxCell id="t6" value="model.jaffle_shop.orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#2d3142;strokeWidth=1;fillColor=#f4f4f6;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
+        <mxCell id="t6" value="model.jaffle_shop.orders" style="swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;fontFamily=Geist;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist;fontSize=14;fontColor=#2d3142;fontStyle=1;align=left;verticalAlign=bottom;spacingLeft=16;spacingBottom=4;startSize=40;strokeColor=#b3401c;strokeWidth=1;fillColor=#f0d9d2;swimlaneFillColor=#ffffff;swimlaneLine=1;collapsible=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="536" y="0.0" width="259" height="420" />
         </mxCell>
-        <mxCell id="t6-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#4f5d75;align=left;" vertex="1" parent="t6">
+        <mxCell id="t6-tag" value="MODEL" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;fontSize=8;fontColor=#8f3316;align=left;" vertex="1" parent="t6">
           <mxGeometry as="geometry" x="16" y="8" width="227" height="12" />
         </mxCell>
         <mxCell id="t6-c0" value="# order_id" style="text;whiteSpace=nowrap;spacing=0;fontFamily=Geist Mono;fontSize=10;fontColor=#2d3142;align=left;spacingLeft=16;" vertex="1" parent="t6">
