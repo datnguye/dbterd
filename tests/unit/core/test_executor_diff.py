@@ -66,7 +66,7 @@ def test_diff_names_its_files_after_the_output_file_name(tmp_path, options, name
 def test_diff_explains_how_to_install_the_tool():
     result, _ = run_diff(SAMPLE, tool=None)
     assert result.exit_code == 2
-    assert "dbterd[diff]" in result.output
+    assert "pip install dbterd-diff" in result.output
 
 
 def test_diff_compares_a_table_missing_from_one_catalog_by_its_yaml_columns(tmp_path):

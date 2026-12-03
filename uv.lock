@@ -527,9 +527,6 @@ dev = [
     { name = "pytest-sugar" },
     { name = "ruff" },
 ]
-diff = [
-    { name = "dbterd-diff" },
-]
 docs = [
     { name = "mike" },
     { name = "mkdocs" },
@@ -556,7 +553,6 @@ requires-dist = [
     { name = "coverage", extras = ["toml"], marker = "extra == 'test'", specifier = ">=6.5.0" },
     { name = "dbt-core", marker = "extra == 'dev'", specifier = ">=1.7.11,<2" },
     { name = "dbt-postgres", marker = "extra == 'dev'", specifier = ">=1.7.11" },
-    { name = "dbterd-diff", marker = "extra == 'diff'", specifier = ">=0.1,<0.2" },
     { name = "jsonschema", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "jsonschema", marker = "extra == 'test'", specifier = ">=4.0.0" },
     { name = "mike", marker = "extra == 'dev'", specifier = ">=1.1.2" },
@@ -581,22 +577,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.2.0" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2.0.0" },
 ]
-provides-extras = ["info-schema", "diff", "dev", "test", "docs"]
-
-[[package]]
-name = "dbterd-diff"
-version = "0.1.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2d/c8/a7a15eb5f58a764d2fd8aa55218e0a026481af7c237bdfaf970e94bec011/dbterd_diff-0.1.0.tar.gz", hash = "sha256:13f0a30afb6a237ea79177dc124c458b6064a4db41a82685e1d5152379154478", size = 69479, upload-time = "2026-12-03T08:52:43.286Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ae/81/45f95a8ba396913d3482843959705f4f5efb7d7b0c5e97d090263a30fc23/dbterd_diff-0.1.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:85e3f537607b59221ce977842fd2105da408c21731dc68af30fb5e1db37edfed", size = 319755, upload-time = "2026-12-03T08:52:34.874Z" },
-    { url = "https://files.pythonhosted.org/packages/2f/b6/d957d576d3d5a3dd49a7ffbba80be08a5348b63b52d9bd4cf5dc9f3872b7/dbterd_diff-0.1.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:312ce9c1ce3418c48e253eff376baa118d87dbfa0de151249b3e97e271dd0ea7", size = 301508, upload-time = "2026-12-03T08:52:35.95Z" },
-    { url = "https://files.pythonhosted.org/packages/a7/9d/8a18f825d9dcbad21891e9351ea00e7d9365822cd1cefa8a8010e2eeb547/dbterd_diff-0.1.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:56f79a74b1a2fa394f52bea15118520dc0259146f93fd0b941b6f89f818d5c31", size = 310234, upload-time = "2026-12-03T08:52:37.169Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/9b/72abbe156903f818981a7d9a53ce93277d70dcaaae52eec23f313115393d/dbterd_diff-0.1.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b5abe18706654324f5dcfc55a8433fe86cabc9955bb7ba97ab0b310f71433af2", size = 325674, upload-time = "2026-12-03T08:52:38.269Z" },
-    { url = "https://files.pythonhosted.org/packages/70/b0/04deaac89536e28c544118b9abd817414f7563d1b7988b723d59bd7c2b87/dbterd_diff-0.1.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:ea3b7274201188e81b81a52285ab876341f438781d60bc1d1f0de85eda8f0776", size = 355226, upload-time = "2026-12-03T08:52:39.642Z" },
-    { url = "https://files.pythonhosted.org/packages/7e/ca/09ee28f502301a10a25cd9528fca8b36f168ef248835cc830283d4e73417/dbterd_diff-0.1.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:00d9ae10944245458c5166b8286a9d982702a8a395511e8e6bf65b8a9695e700", size = 372914, upload-time = "2026-12-03T08:52:40.688Z" },
-    { url = "https://files.pythonhosted.org/packages/31/ba/d03528c52c144be3dcfc4f7fa5ef0c9e44882b82f8a339f74a5689583476/dbterd_diff-0.1.0-py3-none-win_amd64.whl", hash = "sha256:6c1ab39d3560a42e49bafe9b74ce59422b9270936bd11fc73943b8b9fe5690cf", size = 244885, upload-time = "2026-12-03T08:52:41.936Z" },
-]
+provides-extras = ["info-schema", "dev", "test", "docs"]
 
 [[package]]
 name = "deepdiff"

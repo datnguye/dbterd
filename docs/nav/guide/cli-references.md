@@ -873,7 +873,7 @@ Check [Download artifacts from a Job Run](./dbt-cloud/download-artifact-from-a-j
 Command to show what changed in the ERD between two sets of dbt artifact files, so reviewers don't have to play spot-the-difference. It's optional and runs on [dbterd-diff](https://github.com/datnguye/dbterd-diff):
 
 ```bash
-pip install "dbterd[diff]"
+pip install dbterd-diff
 dbterd diff --state path/to/main/target -enf table
 ```
 
@@ -907,7 +907,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 2
-      # Install dbt and "dbterd[diff]", and set up your dbt profile here
+      # Install dbt, dbterd and dbterd-diff, and set up your dbt profile here
       - name: Compare with the base branch
         run: |
           git worktree add ../base HEAD^1

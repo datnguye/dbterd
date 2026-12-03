@@ -70,9 +70,6 @@ excludes = ["tests", "tests/**/*"]
 # Read the dbt 2.0 parquet info schema (`--info-schema`)
 info-schema = ["artifact-parser[info-schema]>=1.1.0"]
 
-# Show what changed in the ERD (`dbterd diff`)
-diff = ["dbterd-diff>=0.1,<0.2"]
-
 # Development dependencies
 dev = [
   # dbt core and adapters for testing

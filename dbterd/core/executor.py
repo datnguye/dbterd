@@ -105,7 +105,7 @@ class Executor:
         search_path = os.pathsep.join([sysconfig.get_path("scripts"), os.environ.get("PATH", "")])
         tool = shutil.which("dbterd-diff", path=search_path)
         if not tool:
-            raise click.UsageError("This command is optional, install it with: pip install 'dbterd[diff]'")
+            raise click.UsageError("This command is optional, install it with: pip install dbterd-diff")
 
         kwargs = self.evaluate_kwargs(**kwargs)
         policies = self._resolve_validation_policies(kwargs.get("relax_policies"))
