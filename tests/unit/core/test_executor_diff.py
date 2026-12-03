@@ -19,6 +19,8 @@ def run_diff(artifacts_dir, *options, tool="dbterd-diff", returncode=0, output="
 
     def fake_run(command, check):
         erds.extend(json.loads(path.read_text(encoding="utf-8")) for path in command[1:3])
+        for suffix in (".html", ".md"):
+            Path(command[3], f"erd-diff{suffix}").touch()
         return mock.Mock(returncode=returncode)
 
     args = ["diff", "-ad", str(artifacts_dir), "--state", str(SAMPLE), "-o", str(output), *options]
@@ -50,7 +52,15 @@ def test_diff_rejects_an_output_that_is_a_file(tmp_path):
     output.touch()
     result, _ = run_diff(SAMPLE, output=output)
     assert result.exit_code == 1
-    assert "File exists" in result.output
+    assert "Could not open file" in result.output
+
+
+@pytest.mark.parametrize(
+    ("options", "name"), [((), "erd-diff"), (("-ofn", "shop"), "shop-diff"), (("-ofn", "shop.dbml"), "shop-diff")]
+)
+def test_diff_names_its_files_after_the_output_file_name(tmp_path, options, name):
+    run_diff(SAMPLE, *options, output=tmp_path)
+    assert {path.name for path in tmp_path.iterdir()} == {f"{name}.html", f"{name}.md"}
 
 
 def test_diff_explains_how_to_install_the_tool():

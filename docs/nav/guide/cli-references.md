@@ -882,6 +882,8 @@ It saves 2 files to the output directory:
 - `erd-diff.html`: the colored diagram of the changes, a single static page
 - `erd-diff.md`: the summary, short enough for a PR comment
 
+With `-ofn shop`, they are `shop-diff.html` and `shop-diff.md`. An extension is ignored, so an `output-file-name` from your config file works too.
+
 A table's warehouse columns are compared when both `catalog.json` files have it. Otherwise, only its columns declared in YAML files are. To get the file, run `dbt build --write-catalog` with dbt 2.0, or `dbt build && dbt docs generate` with dbt 1.
 
 `--dbt`, `--dbt-cloud` and `--info-schema` aren't supported here yet.

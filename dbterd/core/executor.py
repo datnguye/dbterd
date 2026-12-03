@@ -99,7 +99,7 @@ class Executor:
 
         Raises:
             click.UsageError: dbterd-diff is not installed, or several tables have the same name
-            click.FileError: Cannot create the output directory
+            click.FileError: Cannot save the output
 
         """
         search_path = os.pathsep.join([sysconfig.get_path("scripts"), os.environ.get("PATH", "")])
@@ -117,20 +117,23 @@ class Executor:
         algo_adapter = self.load_algo(name=kwargs["algo"])
         target_adapter = self.load_target(name="json")
         output = Path(kwargs["output"])
-        try:
-            output.mkdir(parents=True, exist_ok=True)
-        except OSError as e:
-            raise click.FileError(str(output), e.strerror) from e
+        file_name = f"{Path(kwargs['output_file_name'] or 'erd').with_suffix('')}-diff"
         with tempfile.TemporaryDirectory() as directory:
             erd_paths = [Path(directory, name) for name in ("base.json", "head.json")]
             for path, manifest, catalog in zip(erd_paths, manifests, catalogs):
                 tables, relationships = algo_adapter.parse(manifest=manifest, catalog=catalog, **kwargs)
                 self._check_unique_names(tables)
                 path.write_text(target_adapter.build_erd(tables, relationships, manifest=manifest), encoding="utf-8")
-            result = subprocess.run([tool, *erd_paths, output], check=False)
-        if result.returncode:
-            self.ctx.exit(result.returncode)
-        logger.info(f"Output saved to {output / 'erd-diff.html'} and erd-diff.md")
+            result = subprocess.run([tool, *erd_paths, directory], check=False)
+            if result.returncode:
+                self.ctx.exit(result.returncode)
+            try:
+                output.mkdir(parents=True, exist_ok=True)
+                for suffix in (".html", ".md"):
+                    shutil.copy(Path(directory, f"erd-diff{suffix}"), output / f"{file_name}{suffix}")
+            except OSError as e:
+                raise click.FileError(str(output), e.strerror) from e
+        logger.info(f"Output saved to {output / file_name}.html and {file_name}.md")
 
     @staticmethod
     def _align_catalogs(manifests: list, catalogs: list) -> list:

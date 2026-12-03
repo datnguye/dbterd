@@ -54,6 +54,14 @@ def erd_params(func):
         show_default=True,
         type=click.STRING,
     )
+    @click.option(
+        "--output-file-name",
+        "-ofn",
+        help="Output the result file name. Default is defined in the target module",
+        default=default.default_output_file_name(),
+        show_default=True,
+        type=click.STRING,
+    )
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         return func(*args, **kwargs)  # pragma: no cover
@@ -77,14 +85,6 @@ def common_params(func):
         is_flag=True,
         default=default.default_omit_entity_name_quotes(),
         show_default=True,
-    )
-    @click.option(
-        "--output-file-name",
-        "-ofn",
-        help="Output the result file name. Default is defined in the target module",
-        default=default.default_output_file_name(),
-        show_default=True,
-        type=click.STRING,
     )
     @click.option(
         "--omit-columns",
