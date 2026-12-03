@@ -40,7 +40,7 @@ Want to reproduce them? A manifest from `dbt parse` is all it takes, no warehous
 ```bash
 git clone --depth 1 https://github.com/mitodl/ol-data-platform.git
 cd ol-data-platform/src/ol_dbt
-dbt deps && dbt parse  # with any profile for the Trino adapter
+dbt deps && dbt parse  # dbt-core>=1.12 and any Trino profile
 
 # the whole dimensional layer
 dbterd run -t drawio -enf table -s "wildcard:*.dim_*" -s "wildcard:*.tfact_*"
