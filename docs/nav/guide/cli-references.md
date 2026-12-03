@@ -868,6 +868,74 @@ Check [Download artifacts from a Job Run](./dbt-cloud/download-artifact-from-a-j
     dbterd run --dbt-cloud --select wildcard:*transaction*
     ```
 
+## dbterd diff
+
+Command to show what changed in the ERD between two sets of dbt artifact files, so reviewers don't have to play spot-the-difference. It's optional and runs on [dbterd-diff](https://github.com/datnguye/dbterd-diff):
+
+```bash
+pip install "dbterd[diff]"
+dbterd diff --state path/to/main/target -enf table
+```
+
+It saves 2 files to the output directory:
+
+- `erd-diff.html`: the colored diagram of the changes, a single static page
+- `erd-diff.md`: the summary, short enough for a PR comment
+
+A table's warehouse columns are compared when both `catalog.json` files have it. Otherwise, only its columns declared in YAML files are. To get the file, run `dbt build --write-catalog` with dbt 2.0, or `dbt build && dbt docs generate` with dbt 1.
+
+`--dbt`, `--dbt-cloud` and `--info-schema` aren't supported here yet.
+
+### Comment on pull requests
+
+GitHub doesn't render HTML pages inside comments, so the comment has the summary and a link which opens the page in the browser. This example runs `dbt parse`, which is quick but only compares the columns declared in YAML files. Swap in the commands above, on both sides, to compare the warehouse ones:
+
+```yaml
+name: ERD diff
+on: pull_request
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  erd-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      # Install dbt and "dbterd[diff]", and set up your dbt profile here
+      - name: Compare with the base branch
+        run: |
+          git worktree add ../base HEAD^1
+          (cd ../base && dbt deps && dbt parse)
+          dbt deps && dbt parse
+          dbterd diff --state ../base/target -enf table -o target
+      - uses: actions/upload-artifact@v7
+        id: page
+        with:
+          path: target/erd-diff.html
+          archive: false
+      - name: Comment
+        # Pull requests from forks cannot comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+          PAGE: ${{ steps.page.outputs.artifact-url }}
+        run: |
+          marker='<!-- dbterd-diff -->'
+          { echo "$marker"; cat target/erd-diff.md; printf '\n[Open the full diagram](%s)\n' "$PAGE"; } > comment.md
+          comment=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$comment" ]; then
+            gh api --silent -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" -F body=@comment.md
+          else
+            gh pr comment "$PR" --body-file comment.md
+          fi
+```
+
 ## dbterd run-metadata
 
 Command to generate diagram-as-a-code file by connecting to dbt Cloud Discovery API using GraphQL connection.

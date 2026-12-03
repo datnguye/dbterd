@@ -87,6 +87,15 @@ def run(ctx, **kwargs):
     Executor(ctx).run(**kwargs)
 
 
+# dbterd diff
+@dbterd.command(name="diff")
+@click.pass_context
+@params.diff_params
+def diff(ctx, **kwargs):
+    """Show what changed in the ERD between two sets of dbt artifact files."""
+    Executor(ctx).diff(**kwargs)
+
+
 # dbterd run_metadata
 @dbterd.command(name="run-metadata")
 @click.pass_context

@@ -5,7 +5,7 @@ import click
 from dbterd import default
 
 
-def common_params(func):
+def erd_params(func):
     @click.option(
         "--select",
         "-s",
@@ -20,14 +20,6 @@ def common_params(func):
         help="Exclusion criteria",
         default=[],
         multiple=True,
-        type=click.STRING,
-    )
-    @click.option(
-        "--target",
-        "-t",
-        help="Target to the diagram-as-code platform",
-        default=default.default_target(),
-        show_default=True,
         type=click.STRING,
     )
     @click.option(
@@ -55,19 +47,36 @@ def common_params(func):
         type=click.STRING,
     )
     @click.option(
-        "--omit-entity-name-quotes",
-        help="Flag to omit double quotes in the entity name. Currently only dbml is supported",
-        is_flag=True,
-        default=default.default_omit_entity_name_quotes(),
-        show_default=True,
-    )
-    @click.option(
         "--output",
         "-o",
         help="Output the result file. Default to the cwd/target",
         default=default.default_output_path(),
         show_default=True,
         type=click.STRING,
+    )
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)  # pragma: no cover
+
+    return wrapper
+
+
+def common_params(func):
+    @erd_params
+    @click.option(
+        "--target",
+        "-t",
+        help="Target to the diagram-as-code platform",
+        default=default.default_target(),
+        show_default=True,
+        type=click.STRING,
+    )
+    @click.option(
+        "--omit-entity-name-quotes",
+        help="Flag to omit double quotes in the entity name. Currently only dbml is supported",
+        is_flag=True,
+        default=default.default_omit_entity_name_quotes(),
+        show_default=True,
     )
     @click.option(
         "--output-file-name",
@@ -140,6 +149,34 @@ def dbt_cloud_common_params(func):
     return wrapper
 
 
+artifacts_dir_option = click.option(
+    "--artifacts-dir",
+    "-ad",
+    help="Specified the path to dbt artifact directory which known as /target directory",
+    default=default.default_artifacts_dir(),
+    type=click.STRING,
+)
+
+relax_policies_option = click.option(
+    "--relax-policies",
+    help=(
+        "Comma-separated parser relaxation policy names applied when reading "
+        "artifacts (e.g. 'relax_extra_fields,relax_enum_values'). Omit to apply all "
+        "policies; pass an empty value for strict validation."
+    ),
+    type=click.UNPROCESSED,
+    default=None,
+)
+
+dbt_project_dir_option = click.option(
+    "--dbt-project-dir",
+    "-dpd",
+    help="Specified dbt project directory path",
+    default=default.default_dbt_project_dir(),
+    show_default=True,
+    type=click.STRING,
+)
+
 info_schema_option = click.option(
     "--info-schema",
     help=(
@@ -157,29 +194,14 @@ info_schema_option = click.option(
 def run_params(func):
     @common_params
     @dbt_cloud_common_params
-    @click.option(
-        "--artifacts-dir",
-        "-ad",
-        help="Specified the path to dbt artifact directory which known as /target directory",
-        default=default.default_artifacts_dir(),
-        type=click.STRING,
-    )
+    @artifacts_dir_option
     @click.option(
         "--manifest-version",
         "-mv",
         help="Specified dbt manifest.json version",
         type=click.STRING,
     )
-    @click.option(
-        "--relax-policies",
-        help=(
-            "Comma-separated parser relaxation policy names applied when reading "
-            "artifacts (e.g. 'relax_extra_fields,relax_enum_values'). Omit to apply all "
-            "policies; pass an empty value for strict validation."
-        ),
-        type=click.UNPROCESSED,
-        default=None,
-    )
+    @relax_policies_option
     @info_schema_option
     @click.option(
         "--catalog-version",
@@ -194,14 +216,7 @@ def run_params(func):
         default=default.default_dbt(),
         show_default=True,
     )
-    @click.option(
-        "--dbt-project-dir",
-        "-dpd",
-        help="Specified dbt project directory path",
-        default=default.default_dbt_project_dir(),
-        show_default=True,
-        type=click.STRING,
-    )
+    @dbt_project_dir_option
     @click.option(
         "--dbt-target",
         "-dt",
@@ -300,29 +315,14 @@ def run_metadata_params(func):
 def debug_params(func):
     @common_params
     @dbt_cloud_common_params
-    @click.option(
-        "--artifacts-dir",
-        "-ad",
-        help="Specified the path to dbt artifact directory which known as /target directory",
-        default=default.default_artifacts_dir(),
-        type=click.STRING,
-    )
+    @artifacts_dir_option
     @click.option(
         "--manifest-version",
         "-mv",
         help="Specified dbt manifest.json version",
         type=click.STRING,
     )
-    @click.option(
-        "--relax-policies",
-        help=(
-            "Comma-separated parser relaxation policy names applied when reading "
-            "artifacts (e.g. 'relax_extra_fields,relax_enum_values'). Omit to apply all "
-            "policies; pass an empty value for strict validation."
-        ),
-        type=click.UNPROCESSED,
-        default=None,
-    )
+    @relax_policies_option
     @info_schema_option
     @click.option(
         "--catalog-version",
@@ -337,14 +337,7 @@ def debug_params(func):
         default=default.default_dbt(),
         show_default=True,
     )
-    @click.option(
-        "--dbt-project-dir",
-        "-dpd",
-        help="Specified dbt project directory path",
-        default=default.default_dbt_project_dir(),
-        show_default=True,
-        type=click.STRING,
-    )
+    @dbt_project_dir_option
     @click.option(
         "--dbt-target",
         "-dt",
@@ -423,6 +416,24 @@ def debug_params(func):
         default=default.default_dbt_cloud_query_file_path(),
         show_default=True,
     )
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        return func(*args, **kwargs)  # pragma: no cover
+
+    return wrapper
+
+
+def diff_params(func):
+    @erd_params
+    @click.option(
+        "--state",
+        help="Directory of the dbt artifacts to compare against, e.g. the ones of the main branch",
+        required=True,
+        type=click.STRING,
+    )
+    @artifacts_dir_option
+    @dbt_project_dir_option
+    @relax_policies_option
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         return func(*args, **kwargs)  # pragma: no cover

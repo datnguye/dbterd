@@ -4,10 +4,16 @@ This module provides the main Executor class that orchestrates
 ERD generation from dbt artifacts.
 """
 
+from collections import Counter
 import importlib
 import importlib.metadata
+import os
 from pathlib import Path
 import pkgutil
+import shutil
+import subprocess
+import sysconfig
+import tempfile
 from typing import Optional
 
 from artifact_parser.core import OptionalDependencyError
@@ -87,6 +93,67 @@ class Executor:
         logger.info(f"Using algorithm [{kwargs.get('algo')}]")
         kwargs = self.evaluate_kwargs(**kwargs)
         return self._run_metadata_by_strategy(**kwargs)
+
+    def diff(self, state: str, **kwargs) -> None:
+        """Save what changed since the artifacts in the state directory, using the dbterd-diff tool.
+
+        Raises:
+            click.UsageError: dbterd-diff is not installed, or several tables have the same name
+            click.FileError: Cannot create the output directory
+
+        """
+        search_path = os.pathsep.join([sysconfig.get_path("scripts"), os.environ.get("PATH", "")])
+        tool = shutil.which("dbterd-diff", path=search_path)
+        if not tool:
+            raise click.UsageError("This command is optional, install it with: pip install 'dbterd[diff]'")
+
+        kwargs = self.evaluate_kwargs(**kwargs)
+        policies = self._resolve_validation_policies(kwargs.get("relax_policies"))
+        artifact_dirs = (self._get_dir(artifacts_dir=state)[0], kwargs["artifacts_dir"])
+        manifests = [self._read_manifest(mp=path, policies=policies) for path in artifact_dirs]
+        catalogs = [self._read_catalog(cp=path, policies=policies) for path in artifact_dirs]
+        catalogs = self._align_catalogs(manifests, catalogs)
+
+        algo_adapter = self.load_algo(name=kwargs["algo"])
+        target_adapter = self.load_target(name="json")
+        output = Path(kwargs["output"])
+        try:
+            output.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            raise click.FileError(str(output), e.strerror) from e
+        with tempfile.TemporaryDirectory() as directory:
+            erd_paths = [Path(directory, name) for name in ("base.json", "head.json")]
+            for path, manifest, catalog in zip(erd_paths, manifests, catalogs):
+                tables, relationships = algo_adapter.parse(manifest=manifest, catalog=catalog, **kwargs)
+                self._check_unique_names(tables)
+                path.write_text(target_adapter.build_erd(tables, relationships, manifest=manifest), encoding="utf-8")
+            result = subprocess.run([tool, *erd_paths, output], check=False)
+        if result.returncode:
+            self.ctx.exit(result.returncode)
+        logger.info(f"Output saved to {output / 'erd-diff.html'} and erd-diff.md")
+
+    @staticmethod
+    def _align_catalogs(manifests: list, catalogs: list) -> list:
+        """Use the warehouse columns of a table on both sides or neither.
+
+        Otherwise every column missing from the YAML files would be reported as a change.
+        """
+        if any(catalog is None for catalog in catalogs):
+            return [None, None]
+        for kind in ("nodes", "sources"):
+            base, head = (getattr(catalog, kind) for catalog in catalogs)
+            in_both_manifests = getattr(manifests[0], kind).keys() & getattr(manifests[1], kind).keys()
+            for node_id in in_both_manifests & (base.keys() ^ head.keys()):
+                base.pop(node_id, None)
+                head.pop(node_id, None)
+        return catalogs
+
+    @staticmethod
+    def _check_unique_names(tables: list[Table]) -> None:
+        """Relationships find their tables by name, so a shared name would mix them up."""
+        name, count = Counter(table.name for table in tables).most_common(1)[0] if tables else ("", 0)
+        if count > 1:
+            raise click.UsageError(f"{count} tables are named '{name}', try: --entity-name-format schema.table")
 
     def evaluate_kwargs(self, **kwargs) -> dict:
         """Re-calculate the options.
