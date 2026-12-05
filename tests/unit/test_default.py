@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -56,6 +57,17 @@ class TestDefault:
         )
 
         assert default.default_manifest_version(None) == "11"
+
+    @pytest.mark.parametrize("name", ["manifest", "catalog"])
+    def test_default_version_does_not_load_the_whole_file(self, name, tmp_path, monkeypatch):
+        """Only the version is read, so a big file never becomes Python objects here."""
+        monkeypatch.delenv(f"DBTERD_{name.upper()}_VERSION", raising=False)
+        (tmp_path / f"{name}.json").write_text(
+            f'{{"metadata": {{"dbt_schema_version": "https://schemas.getdbt.com/dbt/{name}/v12.json"}}}}'
+        )
+        detect = getattr(default, f"default_{name}_version")
+        with mock.patch("json.load", side_effect=AssertionError("loaded the whole file")):
+            assert detect(str(tmp_path)) == "12"
 
     def test_default_manifest_version_with_json_decode_error(self, tmp_path, monkeypatch):
         """Test default_manifest_version handles JSON decode errors gracefully."""

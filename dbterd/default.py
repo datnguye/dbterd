@@ -1,6 +1,6 @@
-import json
 import os
 from pathlib import Path
+import re
 from typing import Optional
 
 from dbterd.helpers.file import extract_artifact_version_from_file
@@ -109,6 +109,18 @@ def default_init_force() -> bool:
     return os.environ.get("DBTERD_INIT_FORCE", "false").lower() in ["true", "yes", "1"]
 
 
+SCHEMA_VERSION = re.compile(rb'"dbt_schema_version"\s*:\s*"([^"]+)"')
+
+
+def _schema_version_of(path: Path) -> Optional[str]:
+    """Return an artifact's version without turning the whole file into Python objects."""
+    try:
+        match = SCHEMA_VERSION.search(path.read_bytes())
+    except OSError:
+        return None
+    return extract_artifact_version_from_file(match[1].decode()) if match else None
+
+
 def default_manifest_version(artifacts_dir: Optional[str] = None) -> Optional[str]:
     """Auto-detect manifest.json version from metadata.
 
@@ -125,19 +137,7 @@ def default_manifest_version(artifacts_dir: Optional[str] = None) -> Optional[st
     if not artifacts_dir:
         artifacts_dir = default_artifacts_dir() or default_artifact_path()
 
-    manifest_path = Path(artifacts_dir) / "manifest.json"
-
-    if manifest_path.exists():
-        try:
-            with open(manifest_path, encoding="utf-8") as f:
-                manifest_data = json.load(f)
-                if "metadata" in manifest_data and "dbt_schema_version" in manifest_data["metadata"]:
-                    schema_version = manifest_data["metadata"]["dbt_schema_version"]
-                    return extract_artifact_version_from_file(schema_version)
-        except (json.JSONDecodeError, KeyError, OSError):
-            pass
-
-    return None
+    return _schema_version_of(Path(artifacts_dir) / "manifest.json")
 
 
 def default_catalog_version(artifacts_dir: Optional[str] = None) -> Optional[str]:
@@ -156,19 +156,7 @@ def default_catalog_version(artifacts_dir: Optional[str] = None) -> Optional[str
     if not artifacts_dir:
         artifacts_dir = default_artifacts_dir() or default_artifact_path()
 
-    catalog_path = Path(artifacts_dir) / "catalog.json"
-
-    if catalog_path.exists():
-        try:
-            with open(catalog_path, encoding="utf-8") as f:
-                catalog_data = json.load(f)
-                if "metadata" in catalog_data and "dbt_schema_version" in catalog_data["metadata"]:
-                    schema_version = catalog_data["metadata"]["dbt_schema_version"]
-                    return extract_artifact_version_from_file(schema_version)
-        except (json.JSONDecodeError, KeyError, OSError):
-            pass
-
-    return None
+    return _schema_version_of(Path(artifacts_dir) / "catalog.json")
 
 
 def default_output_file_name() -> Optional[str]:

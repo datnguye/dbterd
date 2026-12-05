@@ -238,7 +238,7 @@ class Executor:
         cli_messaging.check_existence(mp, self.filename_manifest)
         conditional = f" or provided version {mv} is incorrect" if mv else ""
         with cli_messaging.handle_read_errors(self.filename_manifest, conditional):
-            return file_handlers.read_manifest(path=mp, version=mv, policies=policies)
+            return file_handlers.read_manifest(path=mp, version=mv, policies=policies, lazy=True)
 
     def _read_catalog(
         self,
@@ -272,7 +272,7 @@ class Executor:
                 logger.info(f"Auto-detected catalog version: {cv}")
 
         with cli_messaging.handle_read_errors(self.filename_catalog):
-            return file_handlers.read_catalog(path=cp, version=cv, policies=policies)
+            return file_handlers.read_catalog(path=cp, version=cv, policies=policies, lazy=True)
 
     def _read_info_schema(self, path: str):
         """Read the dbt 2.0 parquet info schema.

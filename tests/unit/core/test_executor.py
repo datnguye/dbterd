@@ -107,7 +107,7 @@ class TestBase:
             mock_default_manifest_version.assert_called_once_with(artifacts_dir=Path.cwd())
         else:
             assert mock_default_manifest_version.call_count == 0
-        mock_read_manifest.assert_called_once_with(path=Path.cwd(), version=expected_version, policies=None)
+        mock_read_manifest.assert_called_once_with(path=Path.cwd(), version=expected_version, policies=None, lazy=True)
 
     @pytest.mark.parametrize(
         "cv, default_version_return, expected_version, should_call_default",
@@ -131,7 +131,7 @@ class TestBase:
             mock_default_catalog_version.assert_called_once_with(artifacts_dir=tmp_path)
         else:
             assert mock_default_catalog_version.call_count == 0
-        mock_read_catalog.assert_called_once_with(path=tmp_path, version=expected_version, policies=None)
+        mock_read_catalog.assert_called_once_with(path=tmp_path, version=expected_version, policies=None, lazy=True)
 
     @pytest.mark.parametrize("cv", [None, 1])
     def test___read_catalog_missing(self, cv, dummy_executor, tmp_path):

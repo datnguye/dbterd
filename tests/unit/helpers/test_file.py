@@ -1,10 +1,12 @@
 import contextlib
 from enum import Enum
+from pathlib import Path
 import types
 from typing import Optional
 from unittest import mock
 
-from artifact_parser.core.exceptions import ArtifactParserError
+from artifact_parser.core.exceptions import ArtifactParserError, UnknownArtifactError
+from artifact_parser.dbt import LazyArtifact
 from pydantic import BaseModel, ConfigDict, ValidationError as PydanticValidationError
 import pytest
 
@@ -177,6 +179,29 @@ class TestFile:
         with pytest.raises(ArtifactParserError):
             file.read_catalog(path="path/to/catalog", version=1, policies=["relax_extra_fields"])
         mock_patch.assert_called_once_with(artifact="catalog", artifact_version=1, policies=["relax_extra_fields"])
+
+    @pytest.mark.parametrize("sample", ["dbtresto", "jaffle-shop", "jaffle-shop-v2", "dbt-constraints"])
+    def test_read_lazily_gives_the_same_models(self, sample):
+        path = f"samples/{sample}"
+        manifest = file.read_manifest(path=path, lazy=True)
+        catalog = file.read_catalog(path=path, lazy=True)
+        assert isinstance(manifest, LazyArtifact)
+        assert isinstance(catalog, LazyArtifact)
+        assert manifest.load() == file.read_manifest(path=path)
+        assert catalog.load() == file.read_catalog(path=path)
+
+    def test_read_lazily_checks_the_version(self):
+        assert file.read_manifest(path="samples/dbtresto", version=7, lazy=True).metadata
+        with pytest.raises(UnknownArtifactError, match=r"manifest/v12\.json"):
+            file.read_manifest(path="samples/dbtresto", version=12, lazy=True)
+
+    def test_read_lazily_falls_back_on_an_unknown_version(self):
+        assert file.read_manifest(path="samples/dbtresto", version=99, lazy=True).metadata
+
+    def test_read_lazily_rejects_another_artifact(self, tmp_path):
+        (tmp_path / "manifest.json").write_text(Path("samples/dbtresto/catalog.json").read_text())
+        with pytest.raises(UnknownArtifactError, match=r"dbt/manifest/"):
+            file.read_manifest(path=str(tmp_path), lazy=True)
 
     @mock.patch("builtins.open")
     def test_write_json(self, mock_open):
