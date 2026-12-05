@@ -35,14 +35,20 @@ wheels = [
 
 [[package]]
 name = "artifact-parser"
-version = "1.1.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4b/55/9e46041293684c7a07c413574646547d6d6f8d04875a2dbb6ecaabf69dd0/artifact_parser-1.1.0.tar.gz", hash = "sha256:37d7930767295dc7d75261fd00e05ad7719b698ad7405d94dd71a0b87cb902de", size = 212554, upload-time = "2026-11-14T09:07:13.811Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e1/79/6ac55c70d9e56d02c3180f28762837ee2ec71407df169529a56b31549628/artifact_parser-2.0.0.tar.gz", hash = "sha256:610af69fac4fabea198dae6b723831fe3eb57fe5a83dbeaaf5f14013f0867d7d", size = 240627, upload-time = "2026-12-05T02:57:16.03Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/ef/5d12ca3f9c7844234b2b46671474e216c228ff99baba55909430da255ea8/artifact_parser-1.1.0-py3-none-any.whl", hash = "sha256:4241c424936ba4ad9c91890dc8147b1134f680cf845d56706304302012a50665", size = 276660, upload-time = "2026-11-14T09:07:12.351Z" },
+    { url = "https://files.pythonhosted.org/packages/da/5d/d8415bc43f80ce34516a4962cab738d3101f48fcef10c8a96734bc741727/artifact_parser-2.0.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:b165a5cb6fbe5a14aa0a4732234a2c1f5be3f447d3c89568cd27fd33162ddb9b", size = 521959, upload-time = "2026-12-05T02:57:02.924Z" },
+    { url = "https://files.pythonhosted.org/packages/33/cb/c8f61b8de3d6e13b9ea6c576219ac1cf30ec87fb2acaf1bb3e2015c5548a/artifact_parser-2.0.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:0ef849ec76b794902602e6a0c5433dd45df684dd6f8f2a203c9b079ac858e3c2", size = 517076, upload-time = "2026-12-05T02:57:04.652Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/65/8acb844a7d82e52a248cc89285a09a7643ed86418d71d69c27690c79e286/artifact_parser-2.0.0-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6fc3de069fc76f23de8eca71685dc3b04a214c7def6e3dce2cd52c14c31caf36", size = 845816, upload-time = "2026-12-05T02:57:07.426Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/16/c78e62bf91f39819ae455f4ca4c95be594ee50cc3bc3ddd909c0e56f7d27/artifact_parser-2.0.0-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b14362316b13a3edb49e19807c55fb6792b849e1957f0d858ea311a93b6b90bc", size = 888807, upload-time = "2026-12-05T02:57:08.857Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/19/d9e7105fc6b98f57f98355020ffe686a772cf2c24b1854ed6c7f19a7ace7/artifact_parser-2.0.0-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:3b3d682ea0d62d06a9f5aafea431278d5c64ece987f5f30047a24b31f3d5e65a", size = 1019868, upload-time = "2026-12-05T02:57:11.176Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/12/8fcca2dadf5ec2b81e8cc5505d3aa88ef14794f33e27af8fb402946a7860/artifact_parser-2.0.0-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:488b8217127bd0dbf71f82d4e7278e6d847e0edf3d0900d7938e2ea612c2ae7c", size = 1054048, upload-time = "2026-12-05T02:57:12.672Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/e2/1db2e215fb15eaf458e4465b71d50c0cf1975eaffa58778a00ce8fad1927/artifact_parser-2.0.0-cp310-abi3-win_amd64.whl", hash = "sha256:24b94c9e658b7bb98d690db57313ff799fdcdecbba3ae108f72b4390c3f4d68f", size = 418300, upload-time = "2026-12-05T02:57:14.276Z" },
 ]
 
 [package.optional-dependencies]
@@ -546,8 +552,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "artifact-parser", extras = ["dbt"], specifier = ">=1.1.0" },
-    { name = "artifact-parser", extras = ["info-schema"], marker = "extra == 'info-schema'", specifier = ">=1.1.0" },
+    { name = "artifact-parser", extras = ["dbt"], specifier = ">=2.0.0" },
+    { name = "artifact-parser", extras = ["info-schema"], marker = "extra == 'info-schema'", specifier = ">=2.0.0" },
     { name = "click", specifier = ">=8.1.7" },
     { name = "coverage", extras = ["toml"], marker = "extra == 'dev'", specifier = ">=6.5.0" },
     { name = "coverage", extras = ["toml"], marker = "extra == 'test'", specifier = ">=6.5.0" },
