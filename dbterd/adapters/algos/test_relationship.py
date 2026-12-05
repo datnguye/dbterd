@@ -65,6 +65,13 @@ def _node_matches_rule(node, rule_name: str) -> bool:
     return _matches_rule(rule_name, getattr(metadata, "name", None), getattr(metadata, "namespace", None))
 
 
+def _is_erd_test(node, rule_name: str) -> bool:
+    """Tell whether an enabled test node follows the rule and isn't hidden from the ERD."""
+    return (
+        _node_matches_rule(node, rule_name) and node.meta.get(TEST_META_IGNORE_IN_ERD, "0") == "0" and _is_enabled(node)
+    )
+
+
 def _is_enabled(node) -> bool:
     """Tell whether a manifest node is enabled.
 
@@ -162,16 +169,17 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
 
         """
         rule = self.get_algo_rule(**kwargs)
+        tests = [(x, manifest.nodes[x]) for x in self.get_test_nodes_by_rule_name(manifest, rule.get("name"))]
         refs = [
             Ref(
                 name=x,
-                table_map=self.get_table_map(test_node=manifest.nodes[x], **kwargs),
-                column_map=_column_map(manifest.nodes[x].test_metadata.kwargs, rule),
-                type=self.get_relationship_type(manifest.nodes[x].meta.get(TEST_META_RELATIONSHIP_TYPE, "")),
-                relationship_label=manifest.nodes[x].meta.get("relationship_label"),
+                table_map=self.get_table_map(test_node=node, **kwargs),
+                column_map=_column_map(node.test_metadata.kwargs, rule),
+                type=self.get_relationship_type(node.meta.get(TEST_META_RELATIONSHIP_TYPE, "")),
+                relationship_label=node.meta.get("relationship_label"),
             )
-            for x in self.get_test_nodes_by_rule_name(manifest=manifest, rule_name=rule.get("name"))
-            if self._has_parents(manifest.nodes[x], name=x)
+            for x, node in tests
+            if self._has_parents(node, name=x)
         ]
 
         return self.get_unique_refs(refs=refs)
@@ -317,16 +325,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
             List: List of manifest nodes
 
         """
-        return [
-            x
-            for x in manifest.nodes
-            if (
-                x.startswith("test")
-                and _node_matches_rule(manifest.nodes[x], rule_name)
-                and manifest.nodes[x].meta.get(TEST_META_IGNORE_IN_ERD, "0") == "0"
-                and _is_enabled(manifest.nodes[x])
-            )
-        ]
+        return [x for x in manifest.nodes if x.startswith("test") and _is_erd_test(manifest.nodes[x], rule_name)]
 
     @staticmethod
     def _has_parents(test_node, name: str) -> bool:

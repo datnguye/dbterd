@@ -1,3 +1,4 @@
+from collections import Counter
 from types import SimpleNamespace
 from unittest import mock
 from unittest.mock import MagicMock
@@ -24,7 +25,33 @@ from tests.unit.adapters.algos import (
 )
 
 
+class _CountingNodes(dict):
+    """Counts lookups: a lazily read manifest parses a node on every lookup."""
+
+    def __init__(self, nodes):
+        super().__init__(nodes)
+        self.lookups = Counter()
+
+    def __getitem__(self, key):
+        self.lookups[key] += 1
+        return super().__getitem__(key)
+
+
 class TestAlgoTestRelationship:
+    @pytest.mark.parametrize(
+        "call",
+        [
+            lambda algo, manifest: algo.get_relationships(manifest=manifest),
+            lambda algo, manifest: algo.find_related_nodes_by_id(
+                manifest=manifest, node_unique_id="model.dbt_resto.table1"
+            ),
+        ],
+    )
+    def test_each_test_node_is_looked_up_at_most_twice(self, call):
+        manifest = SimpleNamespace(nodes=_CountingNodes(DummyManifestRel().nodes))
+        assert call(TestRelationshipAlgo(), manifest)
+        assert max(manifest.nodes.lookups.values()) <= 2
+
     @pytest.mark.parametrize(
         "manifest, catalog, expected",
         [

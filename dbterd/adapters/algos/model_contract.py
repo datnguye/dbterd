@@ -337,11 +337,13 @@ class ModelContractAlgo(BaseAlgoAdapter):
         if not hasattr(manifest, "nodes"):
             return found_nodes
 
-        for node_name, node in manifest.nodes.items():
+        # Resolving a foreign key scans every node; a lazily read manifest parses on each lookup.
+        nodes = dict(manifest.nodes)
+        for node_name, node in nodes.items():
             if not node_name.startswith("model."):
                 continue
 
-            fk_targets = self._collect_fk_targets(node, manifest.nodes)
+            fk_targets = self._collect_fk_targets(node, nodes)
 
             for target_id in fk_targets:
                 if node_name == node_unique_id:
@@ -370,12 +372,13 @@ class ModelContractAlgo(BaseAlgoAdapter):
 
         refs = []
 
-        for node_name, node in manifest.nodes.items():
+        nodes = dict(manifest.nodes)
+        for node_name, node in nodes.items():
             if not node_name.startswith("model."):
                 continue
 
-            refs.extend(self._extract_column_level_refs(node_name, node, manifest.nodes))
-            refs.extend(self._extract_model_level_refs(node_name, node, manifest.nodes))
+            refs.extend(self._extract_column_level_refs(node_name, node, nodes))
+            refs.extend(self._extract_model_level_refs(node_name, node, nodes))
 
         return self.get_unique_refs(refs=refs)
 

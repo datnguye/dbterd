@@ -3,8 +3,10 @@ import json
 import os
 import re
 import sys
-from typing import Optional
+from typing import Optional, Union
 
+from artifact_parser.core.exceptions import UnknownArtifactError
+from artifact_parser.dbt import LazyArtifact, parse_file
 from artifact_parser.dbt.generated import parser
 
 # Importing relax_policies registers the built-in policies in the relax-policy registry.
@@ -12,6 +14,20 @@ from dbterd.core import relax_policies  # noqa: F401
 from dbterd.core.validation_policy import get_relax_policy, known_relax_policies
 from dbterd.helpers.log import logger
 from dbterd.types import Catalog, Manifest
+
+
+def _read_lazily(file_path: str, artifact: str, version: Optional[int]) -> LazyArtifact:
+    """Open an artifact lazily, insisting on its family and, when given, its version.
+
+    Raises:
+        UnknownArtifactError: if the file is another artifact or another version.
+    """
+    lazy = parse_file(file_path)
+    expected = f"https://schemas.getdbt.com/dbt/{artifact}/" + (f"v{version}.json" if version else "")
+    schema_version = lazy.metadata.dbt_schema_version
+    if not schema_version.startswith(expected):
+        raise UnknownArtifactError(f"Expected {expected}, got {schema_version}.")
+    return lazy
 
 
 def extract_artifact_version_from_file(schema_version: str) -> Optional[str]:
@@ -198,7 +214,8 @@ def read_manifest(
     path: str,
     version: Optional[int] = None,
     policies: Optional[Iterable[str]] = None,
-) -> Manifest:
+    lazy: bool = False,
+) -> Union[Manifest, LazyArtifact]:
     """
     Reads in the manifest.json file, with optional version specification.
 
@@ -207,6 +224,8 @@ def read_manifest(
         version (int, optional): Manifest version. Defaults to None (auto-detect).
         policies (Iterable[str], optional): Validation relaxation policy names. ``None``
             applies all registered policies; an empty list enforces strict validation.
+        lazy (bool): Return a ``LazyArtifact`` that parses each field when read, to save
+            memory on big files. Defaults to False (the whole model).
 
     Returns:
         dict: Manifest dict
@@ -215,7 +234,6 @@ def read_manifest(
     if version:
         patch_parser_compatibility(artifact="manifest", artifact_version=version, policies=policies)
 
-    _dict = open_json(f"{path}/manifest.json")
     default_parser = "parse_manifest"
     parser_version = f"parse_manifest_v{version}" if version else default_parser
     if not hasattr(parser, parser_version):
@@ -226,15 +244,19 @@ def read_manifest(
             "Try falling back to the latest one..."
         )
         parser_version = default_parser
+    if lazy:
+        pinned = version if parser_version != default_parser else None
+        return _read_lazily(f"{path}/manifest.json", "manifest", pinned)
     parse_func = getattr(parser, parser_version)
-    return parse_func(manifest=_dict)
+    return parse_func(manifest=open_json(f"{path}/manifest.json"))
 
 
 def read_catalog(
     path: str,
     version: Optional[int] = None,
     policies: Optional[Iterable[str]] = None,
-) -> Catalog:
+    lazy: bool = False,
+) -> Union[Catalog, LazyArtifact]:
     """
     Reads in the catalog.json file, with optional version specification.
 
@@ -243,6 +265,8 @@ def read_catalog(
         version (int, optional): Catalog version. Defaults to None.
         policies (Iterable[str], optional): Validation relaxation policy names. ``None``
             applies all registered policies; an empty list enforces strict validation.
+        lazy (bool): Return a ``LazyArtifact`` that parses each field when read, to save
+            memory on big files. Defaults to False (the whole model).
 
     Returns:
         dict: Catalog dict
@@ -251,7 +275,6 @@ def read_catalog(
     if version:
         patch_parser_compatibility(artifact="catalog", artifact_version=version, policies=policies)
 
-    _dict = open_json(f"{path}/catalog.json")
     default_parser = "parse_catalog"
     parser_version = f"parse_catalog_v{version}" if version else default_parser
     if not hasattr(parser, parser_version):
@@ -262,8 +285,11 @@ def read_catalog(
             "Try falling back to the latest one..."
         )
         parser_version = default_parser
+    if lazy:
+        pinned = version if parser_version != default_parser else None
+        return _read_lazily(f"{path}/catalog.json", "catalog", pinned)
     parse_func = getattr(parser, parser_version)
-    return parse_func(catalog=_dict)
+    return parse_func(catalog=open_json(f"{path}/catalog.json"))
 
 
 def write_json(data: str, path: str) -> None:

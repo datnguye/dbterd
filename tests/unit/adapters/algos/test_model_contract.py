@@ -1,4 +1,7 @@
+from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import ClassVar
 from unittest import mock
 
@@ -228,7 +231,37 @@ class TestEnrichTablesWithPkInfo:
         assert result[0].columns[0].is_primary_key is False
 
 
+class _CountingNodes(Mapping):
+    """A read-only mapping like a lazily read manifest's, which parses on every lookup."""
+
+    def __init__(self, nodes):
+        self._nodes = nodes
+        self.lookups = Counter()
+
+    def __getitem__(self, key):
+        self.lookups[key] += 1
+        return self._nodes[key]
+
+    def __iter__(self):
+        return iter(self._nodes)
+
+    def __len__(self):
+        return len(self._nodes)
+
+
 class TestAlgoModelContract:
+    @pytest.mark.parametrize(
+        "call",
+        [
+            lambda algo, manifest: algo.get_relationships(manifest=manifest),
+            lambda algo, manifest: algo.find_related_nodes_by_id(manifest=manifest, node_unique_id="model.pkg.orders"),
+        ],
+    )
+    def test_each_node_is_looked_up_once(self, call):
+        manifest = SimpleNamespace(nodes=_CountingNodes(DummyManifestWithColumnLevelConstraints().nodes))
+        assert call(ModelContractAlgo(), manifest)
+        assert max(manifest.nodes.lookups.values()) == 1
+
     def test_get_relationships_column_level_fk(self):
         algo = ModelContractAlgo()
         refs = algo.get_relationships(manifest=DummyManifestWithColumnLevelConstraints())
