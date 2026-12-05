@@ -46,7 +46,7 @@ classifiers = [
 requires-python = ">=3.10"
 dependencies = [
     "click>=8.1.7",
-    "artifact-parser[dbt]>=1.1.0",
+    "artifact-parser[dbt]>=2.0.0",
     "pyyaml>=6.0",
     "requests>=2.32.3",
     "tomli>=2.0.0; python_version<'3.11'",
@@ -68,7 +68,7 @@ excludes = ["tests", "tests/**/*"]
 
 [project.optional-dependencies]
 # Read the dbt 2.0 parquet info schema (`--info-schema`)
-info-schema = ["artifact-parser[info-schema]>=1.1.0"]
+info-schema = ["artifact-parser[info-schema]>=2.0.0"]
 
 # Development dependencies
 dev = [
