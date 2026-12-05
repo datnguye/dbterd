@@ -27,7 +27,7 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
+                        "name1": name1-type
                     }
                 """,
             ),
@@ -76,17 +76,17 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
-                        name-notexist1: unknown
+                        "name1": name1-type
+                        "name-notexist1": unknown
                     }
                     "model.dbt_resto.table2": {
                         shape: sql_table
-                        name2: name2-type2
-                        name-notexist2: unknown
+                        "name2": name2-type2
+                        "name-notexist2": unknown
                     }
                     "source.dbt_resto.table3": {
                         shape: sql_table
-                        name3: name3-type3
+                        "name3": name3-type3
                     }
                     "model.dbt_resto.table1" -> "model.dbt_resto.table2": "name1 = name2"
                     "model.dbt_resto.table1" -> "model.dbt_resto.table2": "name-notexist1 = name-notexist2"
@@ -124,7 +124,7 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
+                        "name1": name1-type
                     }
                 """,
             ),
@@ -172,7 +172,7 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
+                        "name1": name1-type
                     }
                 """,
             ),
@@ -194,7 +194,7 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
+                        "name1": name1-type
                     }
                 """,
             ),
@@ -224,7 +224,7 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        name1: name1-type
+                        "name1": name1-type
                     }
                 """,
             ),
@@ -251,9 +251,9 @@ class TestD2TestRelationship:
                 """
                     "model.dbt_resto.table1": {
                         shape: sql_table
-                        id1: int {constraint: primary_key}
-                        id2: int {constraint: primary_key}
-                        value: text
+                        "id1": int {constraint: primary_key}
+                        "id2": int {constraint: primary_key}
+                        "value": text
                     }
                 """,
             ),
@@ -284,3 +284,35 @@ class TestD2TestRelationship:
         print("d2_output ", d2_output.replace(" ", "").replace("\n", ""))
         print("expected", expected.replace(" ", "").replace("\n", ""))
         assert d2_output.replace(" ", "").replace("\n", "") == str(expected).replace(" ", "").replace("\n", "")
+
+    @pytest.mark.parametrize(
+        "columns, expected",
+        [
+            (
+                [
+                    Column(name="id", data_type="int"),
+                    Column(name="height", data_type="int"),
+                    Column(name="label", data_type="varchar"),
+                ],
+                '"model.shop.orders": {\n  shape: sql_table\n  "id": int\n  "height": int\n  "label": varchar\n}',
+            ),
+            (
+                [
+                    Column(name='a"b', data_type="int"),
+                    Column(name="a\\b", data_type="int"),
+                ],
+                '"model.shop.orders": {\n  shape: sql_table\n  "a\\"b": int\n  "a\\\\b": int\n}',
+            ),
+        ],
+    )
+    def test_format_table_quotes_column_names(self, columns, expected):
+        table = Table(
+            name="model.shop.orders",
+            node_name="model.shop.orders",
+            database="--database--",
+            schema="--schema--",
+            columns=columns,
+            raw_sql="--irrelevant--",
+        )
+
+        assert D2Adapter().format_table(table) == expected

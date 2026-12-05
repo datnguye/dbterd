@@ -12,6 +12,12 @@ from dbterd.core.models import Ref, Table
 from dbterd.core.registry.decorators import register_target
 
 
+def _quote_key(name: str) -> str:
+    """Quote a name for use as a D2 map key, escaping quotes and backslashes."""
+    escaped = name.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
 @register_target("d2", description="D2 diagram format")
 class D2Adapter(BaseTargetAdapter):
     """D2 format target adapter.
@@ -37,9 +43,9 @@ class D2Adapter(BaseTargetAdapter):
     def format_table(self, table: Table, **kwargs) -> str:
         """Format a single table in D2 syntax."""
         columns = "\n".join(
-            f"  {col.name}: {col.data_type} {{constraint: primary_key}}"
+            f"  {_quote_key(col.name)}: {col.data_type} {{constraint: primary_key}}"
             if col.is_primary_key
-            else f"  {col.name}: {col.data_type}"
+            else f"  {_quote_key(col.name)}: {col.data_type}"
             for col in table.columns
         )
         return f'"{table.name}": {{\n  shape: sql_table\n{columns}\n}}'
