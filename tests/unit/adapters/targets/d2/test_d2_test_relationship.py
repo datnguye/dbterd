@@ -316,3 +316,27 @@ class TestD2TestRelationship:
         )
 
         assert D2Adapter().format_table(table) == expected
+
+    def test_format_table_escapes_quotes_in_table_name(self):
+        table = Table(
+            name='model.shop.or"ders',
+            node_name="model.shop.orders",
+            database="--database--",
+            schema="--schema--",
+            columns=[Column(name="id", data_type="int")],
+            raw_sql="--irrelevant--",
+        )
+
+        assert D2Adapter().format_table(table) == ('"model.shop.or\\"ders": {\n  shape: sql_table\n  "id": int\n}')
+
+    def test_format_relationship_escapes_quotes_in_table_names(self):
+        relationship = Ref(
+            name="fk_orders_customer",
+            table_map=("model.shop.customers", 'model.shop.or"ders'),
+            column_map=(["customer_id"], ["id"]),
+            type="one-to-many",
+        )
+
+        assert D2Adapter().format_relationship(relationship) == (
+            '"model.shop.or\\"ders" -> "model.shop.customers": "id = customer_id"'
+        )
