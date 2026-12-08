@@ -84,7 +84,7 @@ dev = [
 
   # Code quality and formatting
   "ruff >=0.2.0",
-  "pre-commit >=2.20.0",
+  "pre-commit >=2.20.0; python_version >= '3.11'",
 
   # Task runner
   "poethepoet >=0.16.4",
