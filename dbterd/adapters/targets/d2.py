@@ -48,12 +48,12 @@ class D2Adapter(BaseTargetAdapter):
             else f"  {_quote_key(col.name)}: {col.data_type}"
             for col in table.columns
         )
-        return f'"{table.name}": {{\n  shape: sql_table\n{columns}\n}}'
+        return f"{_quote_key(table.name)}: {{\n  shape: sql_table\n{columns}\n}}"
 
     def format_relationship(self, relationship: Ref, **kwargs) -> str:
         """Format a single relationship in D2 syntax."""
-        key_from = f'"{relationship.table_map[1]}"'
-        key_to = f'"{relationship.table_map[0]}"'
+        key_from = _quote_key(relationship.table_map[1])
+        key_to = _quote_key(relationship.table_map[0])
         connector = f"{', '.join(relationship.column_map[1])} = {', '.join(relationship.column_map[0])}"
         symbol = self.get_rel_symbol(relationship.type)
-        return f'{key_from} {symbol} {key_to}: "{connector}"'
+        return f"{key_from} {symbol} {key_to}: {_quote_key(connector)}"
