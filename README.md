@@ -54,7 +54,7 @@ No need to pick just one — dbterd has a format for every occasion, from quick 
 | **[GraphViz](https://graphviz.org/)** | DOT graph description | Complex relationship visualization |
 | **[D2](https://d2lang.com/)** | Modern diagram scripting | Beautiful, customizable diagrams |
 | **[DrawDB](https://drawdb.vercel.app/)** | Web-based database designer | Interactive database design |
-| **[Draw.io](https://app.diagrams.net/)** | diagrams.net XML | Polished, hand-tweakable diagrams |
+| **[Draw.io](https://app.diagrams.net/)** | diagrams.net XML | Polished, hand-tweakable diagrams; exports to Visio, imports into Lucidchart |
 | **[JSON](https://dbterd.datnguye.me/latest/nav/guide/targets/generate-json.html)** | Canonical, schema-validated ERD payload | Tooling & integrations (VS Code extension, custom apps) |
 
 🎯 **[Try the DBML Demo](https://dbterd.datnguye.me/latest/nav/guide/targets/generate-dbml.html)**, or see the **[canonical JSON payload](https://dbterd.datnguye.me/latest/nav/guide/targets/generate-json.html)** that powers the VS Code extension and docs sites!

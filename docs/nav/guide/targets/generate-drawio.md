@@ -87,6 +87,20 @@ The output is a plain, uncompressed draw.io XML file, styled after the [drawio-d
 
 Open `output.drawio` with [app.diagrams.net](https://app.diagrams.net/), the draw.io desktop app, or the draw.io VS Code extension.
 
+## 4. Take it to Visio or Lucidchart
+
+The same file travels, layout and all, so there's no need for a separate target per tool.
+
+**Visio**: export to `.vsdx` with the [draw.io desktop app](https://github.com/jgraph/drawio-desktop), either from `File > Export as > VSDX` or from the command line:
+
+```bash
+drawio -x -f vsdx target/output.drawio
+```
+
+**Lucidchart**: choose `File > Import`, pick the diagrams.net (draw.io) option, and upload `output.drawio`.
+
+Both conversions are done by those tools, not dbterd, so a style or two may get lost in translation. Give the result a quick look before it lands in the board deck.
+
 ## How the layout is decided
 
 No manual dragging required (though nobody will stop you):
