@@ -17,6 +17,17 @@ Transform your dbt artifact files or metadata into stunning Entity Relationship 
 
 [![dbterd stars](https://img.shields.io/github/stars/datnguye/dbterd.svg?logo=github&style=for-the-badge&label=Star%20this%20repo)](https://github.com/datnguye/dbterd)
 
+<div align="center">
+
+### Sponsored by GitAds
+[![Sponsored by GitAds](https://gitads.dev/v1/ad-serve?source=datnguye/dbterd@github)](https://gitads.dev/v1/ad-track?source=datnguye/dbterd@github)
+
+<!-- GitAds-Verify: KHY1BVKH7W6UIGSKX7AOWMA6LBQH9FVS -->
+
+</div>
+
+![dbt parse, dbterd run, then the ERD of a 900-model project in Excalidraw](docs/assets/images/demo.gif)
+
 ## 🚀 Quick Start
 
 ```bash
@@ -105,12 +116,5 @@ Thanks to everyone who turned "wouldn't it be nice if..." into working code. �
 <div align="center">
 
 **Made with ❤️ by the dbterd community**
-
----
-
-### Sponsored by GitAds
-[![Sponsored by GitAds](https://gitads.dev/v1/ad-serve?source=datnguye/dbterd@github)](https://gitads.dev/v1/ad-track?source=datnguye/dbterd@github)
-
-<!-- GitAds-Verify: KHY1BVKH7W6UIGSKX7AOWMA6LBQH9FVS -->
 
 </div>
