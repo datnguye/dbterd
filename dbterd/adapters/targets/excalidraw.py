@@ -124,9 +124,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         """Estimate a text's width: Excalidraw does not re-measure free-standing text on load."""
         return len(value) * size * CHAR_RATIO
 
-    def text(
-        self, element_id: str, value: str, origin: Point, size: int = ROW_FONT_SIZE, family: int = COMIC_SHANNS, **props
-    ) -> Element:
+    def text(self, element_id: str, value: str, origin: Point, size: int = ROW_FONT_SIZE, **props) -> Element:
         """Build a free-standing text element."""
         box = (origin[0], origin[1], self.text_width(value, size), size * LINE_HEIGHT)
         return self.element(
@@ -136,7 +134,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             text=value,
             originalText=value,
             fontSize=size,
-            fontFamily=family,
+            fontFamily=props.pop("fontFamily", COMIC_SHANNS),
             autoResize=True,
             lineHeight=LINE_HEIGHT,
             **({"textAlign": "left", "verticalAlign": "top", "containerId": None} | props),
@@ -168,7 +166,12 @@ class ExcalidrawAdapter(BaseTargetAdapter):
                 **group,
             ),
             self.text(
-                f"{box.id}-name", table.name, (x + METRICS.padding, y + NAME_TOP), NAME_FONT_SIZE, EXCALIFONT, **group
+                f"{box.id}-name",
+                table.name,
+                (x + METRICS.padding, y + NAME_TOP),
+                NAME_FONT_SIZE,
+                fontFamily=EXCALIFONT,
+                **group,
             ),
         ]
         for col in table.columns or []:

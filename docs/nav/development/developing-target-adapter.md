@@ -234,7 +234,7 @@ for edge_id, ref in zip(edge_ids(relationships), relationships):
     route = layout.get_route(parent, child, ref.column_map[0][0], ref.column_map[1][0], parent.channels.get(ref.column_map[0][0]))
 ```
 
-Each `TableBox` holds the card (`x`, `y`, `width`, `height`), the centre height of every column row (`rows`), stable ids for the card and rows, its subject-area `color`, and the lanes its edges use. Draw those your way; the engine already picked where everything goes, coloured the subject areas, and routed every relationship.
+Each `TableBox` holds the card (`x`, `y`, `width`, `height`), the centre height of every column row (`rows`), stable ids for the card and rows, its subject-area `color`, and the lanes its edges use. Draw those your way.
 
 - **Ids** from `dbterd.core.layout.ids` are derived from names, so the same table keeps its id on every run
 - **Colours**: `dbterd.core.layout.palette` has the palette plus `header_color` and `tag_color`

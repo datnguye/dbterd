@@ -269,8 +269,8 @@ class ErdLayout:
 
     def place(
         self, columns: list[list[Table]], top: float, gaps: list[float], center: bool = False
-    ) -> tuple[dict[str, TableBox], float]:
-        """Stack each column of tables top-down, columns left to right; return the layout and its bottom.
+    ) -> dict[str, TableBox]:
+        """Stack each column of tables top-down, columns left to right, from `top`.
 
         gaps[i] is the gutter right of column i. With center, shorter columns are centred against
         the tallest one, so a hub sits among its spokes.
@@ -302,7 +302,7 @@ class ErdLayout:
                 )
                 y += self.get_height(table) + self.metrics.stack_gap
             x += column_width + gap
-        return layout, top + tallest
+        return layout
 
     def get_layout(
         self,
@@ -439,7 +439,7 @@ class ErdLayout:
             )
             for index in range(len(columns))
         ]
-        band, _ = self.place(columns, 0, gaps, center=True)
+        band = self.place(columns, 0, gaps, center=True)
         self.assign_channels(band, sources.values())
         top, bottom = self.route_skips(band, skips)
         return band, max(box.x + box.width for box in band.values()), bottom - top, top
@@ -454,7 +454,7 @@ class ErdLayout:
             height, index = heapq.heappop(shortest_first)
             columns[index].append(table)
             heapq.heappush(shortest_first, (height + self.get_height(table), index))
-        return self.place(columns, top, [self.metrics.gap] * grid_columns)[0]
+        return self.place(columns, top, [self.metrics.gap] * grid_columns)
 
     @staticmethod
     def shift(band: dict[str, TableBox], dx: float, dy: float) -> None:
