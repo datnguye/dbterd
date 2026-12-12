@@ -10,7 +10,6 @@ from typing import Any, ClassVar
 from dbterd.core.adapters.target import BaseTargetAdapter
 from dbterd.core.layout.engine import ErdLayout
 from dbterd.core.layout.ids import ID_PREFIX, edge_ids
-from dbterd.core.layout.metrics import LayoutMetrics
 from dbterd.core.layout.palette import INK, MUTED, header_color, tag_color
 from dbterd.core.layout.table_box import TableBox
 from dbterd.core.models import Ref, Table
@@ -25,7 +24,6 @@ LINE_HEIGHT = 1.25
 HEADER_HEIGHT = 40
 ROW_FONT_SIZE = 10
 BACKGROUND = "#ffffff"
-METRICS = LayoutMetrics()
 Element = dict[str, Any]
 Point = tuple[float, float]
 
@@ -42,7 +40,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
 
     file_extension = ".excalidraw"
     default_filename = "output.excalidraw"
-    layout = ErdLayout(METRICS)
+    layout = ErdLayout()
 
     RELATIONSHIP_SYMBOLS: ClassVar[dict[str, str]] = {
         "0n": "crowfoot_many:crowfoot_many",
@@ -107,7 +105,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             "frameId": None,
             "index": None,
             "roundness": None,
-            "seed": int(element_id[len(ID_PREFIX) :][:8], 16) if element_id.startswith(ID_PREFIX) else 1,
+            "seed": int(element_id[len(ID_PREFIX) :][:8], 16),
             "version": 1,
             "versionNonce": 0,
             "isDeleted": False,
@@ -131,12 +129,13 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             fontFamily=family,
             autoResize=True,
             lineHeight=LINE_HEIGHT,
-            **{"textAlign": "left", "verticalAlign": "top", "containerId": None, **props},
+            **({"textAlign": "left", "verticalAlign": "top", "containerId": None} | props),
         )
 
     def table_elements(self, table: Table, box: TableBox, foreign_keys: set[str]) -> list[Element]:
         """Build a table's card, header and text rows, grouped so the table moves as one."""
         x, y, width, height, color = box.x, box.y, box.width, box.height, box.color
+        padding = self.layout.metrics.padding
         stroke = color or INK
         group = {"groupIds": [f"{box.id}-g"]}
         elements = [
@@ -154,32 +153,36 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             self.text(
                 f"{box.id}-tag",
                 table.resource_type.upper(),
-                (x + METRICS.padding, y + 8),
+                (x + padding, y + 8),
                 8,
                 COMIC_SHANNS,
                 strokeColor=tag_color(color),
                 **group,
             ),
-            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), 14, EXCALIFONT, **group),
+            self.text(f"{box.id}-name", table.name, (x + padding, y + 20), 14, EXCALIFONT, **group),
         ]
         for col in table.columns or []:
             row_y = box.rows[col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
-            marker = "# " if col.is_primary_key else "→ " if col.name in foreign_keys else ""
             row_id = box.columns[col.name]
             elements.append(
                 self.text(
-                    row_id, f"{marker}{col.name}", (x + METRICS.padding, row_y), ROW_FONT_SIZE, COMIC_SHANNS, **group
+                    row_id,
+                    self.layout.row_name(col, foreign_keys),
+                    (x + padding, row_y),
+                    ROW_FONT_SIZE,
+                    COMIC_SHANNS,
+                    **group,
                 )
             )
             type_label = self.layout.type_label(col)
             if type_label:
-                type_x = x + width - METRICS.padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
+                type_x = x + width - padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
                 elements.append(
                     self.text(
                         f"{row_id}-t",
                         type_label,
                         (type_x, row_y),
-                        10,
+                        ROW_FONT_SIZE,
                         COMIC_SHANNS,
                         strokeColor=MUTED,
                         textAlign="right",
@@ -208,7 +211,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             middle = (parent.x + child_right) / 2
         else:
             start, end, route = (parent_right, source_y), (child_right, target_y), []
-            middle = max(parent_right, child_right) + METRICS.card_room / 2
+            middle = max(parent_right, child_right) + self.layout.metrics.card_room / 2
         points = [start, *(route or [(middle, source_y), (middle, target_y)]), end]
         return [point for index, point in enumerate(points) if index == 0 or point != points[index - 1]]
 
@@ -250,7 +253,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             f"{edge_id}-label",
             relationship.relationship_label,
             middle,
-            10,
+            ROW_FONT_SIZE,
             COMIC_SHANNS,
             strokeColor=MUTED,
             textAlign="center",

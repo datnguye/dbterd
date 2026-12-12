@@ -11,11 +11,12 @@ from pathlib import Path
 from playwright.sync_api import Page
 
 from dbterd.api import DbtErd
+from dbterd.core.layout.ids import ID_PREFIX
 
 
 SAMPLES = Path(__file__).parents[2] / "samples"
 TOLERANCE = 2
-FILE_NAMES = {"drawio": "output.drawio", "excalidraw": "output.excalidraw"}
+TARGETS = ("drawio", "excalidraw")
 NON_ROW_SUFFIXES = ("-t", "-tag", "-name", "-h", "-label")
 
 
@@ -25,14 +26,15 @@ def generate(target: str, sample: str | Path, out_dir: Path, **params) -> Path:
     content = DbtErd(
         target=target, artifacts_dir=str(SAMPLES / sample), entity_name_format="table", output=str(out_dir), **params
     ).get_erd()
-    path = out_dir / FILE_NAMES[target]
+    path = out_dir / f"output.{target}"
     path.write_text(content, encoding="utf-8")
     return path
 
 
-def render(page: Page, base_url: str, site: Path, target: str, path: Path) -> list[dict]:
-    """Open a generated file in its renderer and return what the renderer laid out."""
-    served = site / f"{path.parent.name}-{path.name}"
+def render(page: Page, site: tuple[Path, str], target: str, path: Path) -> list[dict]:
+    """Open a generated file in its renderer (served from the `site` fixture) and return what it laid out."""
+    root, base_url = site
+    served = root / f"{path.parent.name}-{path.name}"
     served.write_bytes(path.read_bytes())
     page.goto(f"{base_url}/{target}.html?file={served.name}")
     page.wait_for_function("document.title === 'ready'", timeout=60_000)
@@ -97,7 +99,7 @@ def normalize_excalidraw(elements: list[dict]) -> tuple[dict, dict, list]:
 
 def is_dbterd(item: dict) -> bool:
     """Whether dbterd generated this cell or element (rather than a person editing the diagram)."""
-    return item["id"].startswith("dbterd-")
+    return item["id"].startswith(ID_PREFIX)
 
 
 def overlaps(a: tuple, b: tuple) -> bool:

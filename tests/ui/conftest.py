@@ -10,6 +10,9 @@ import pytest
 
 
 PAGES = Path(__file__).parent / "pages"
+BIG_PROJECT_REPO = "https://github.com/datnguye/ol-data-platform.git"
+BIG_PROJECT_BRANCH = "dbt-v2-duckdb"
+DBT_V2 = ["uvx", "--quiet", "--prerelease", "allow", "--from", "dbt-core==2.0.0rc15", "dbt"]
 
 
 @pytest.fixture(scope="session")
@@ -22,11 +25,6 @@ def site(tmp_path_factory) -> tuple[Path, str]:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield root, f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
-
-
-BIG_PROJECT_REPO = "https://github.com/datnguye/ol-data-platform.git"
-BIG_PROJECT_BRANCH = "dbt-v2-duckdb"
-DBT_V2 = ["uvx", "--quiet", "--prerelease", "allow", "--from", "dbt-core==2.0.0rc15", "dbt"]
 
 
 @pytest.fixture(scope="session")

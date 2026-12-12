@@ -53,6 +53,12 @@ class ErdLayout:
         )
 
     @staticmethod
+    def row_name(column: Column, foreign_keys: set[str]) -> str:
+        """Return a row's name, marked `#` for a primary key or `→` for a foreign key."""
+        marker = "# " if column.is_primary_key else "→ " if column.name in foreign_keys else ""
+        return f"{marker}{column.name}"
+
+    @staticmethod
     def type_label(column: Column) -> str:
         """Return the column type to print, blank when unknown (no catalog) rather than noise on every row."""
         return "" if column.data_type == UNKNOWN_TYPE else column.data_type

@@ -120,11 +120,10 @@ class DrawioAdapter(BaseTargetAdapter):
             ),
         ]
         for idc, col in enumerate(table.columns or []):
-            marker = "# " if col.is_primary_key else "→ " if col.name in foreign_keys else ""
             row_y = METRICS.row_top + METRICS.row_pitch * idc
             cell_id = box.columns[col.name]
             row = (0, row_y, width, METRICS.row_height)
-            cells.append(self.vertex(cell_id, f"{marker}{col.name}", NAME_STYLE, table_id, row))
+            cells.append(self.vertex(cell_id, self.layout.row_name(col, foreign_keys), NAME_STYLE, table_id, row))
             cells.append(self.vertex(f"{cell_id}-t", self.layout.type_label(col), TYPE_STYLE, table_id, row))
         return cells
 

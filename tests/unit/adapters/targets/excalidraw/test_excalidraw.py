@@ -3,7 +3,8 @@ import json
 import pytest
 
 from dbterd.adapters.targets.excalidraw import ExcalidrawAdapter
-from tests.unit.adapters.targets.drawio.factories import column_id, edge_ids, ref, table, table_id
+from dbterd.core.layout.ids import column_id, edge_ids, table_id
+from tests.unit.adapters.targets.drawio.factories import ref, table
 
 
 ORDERS = table("orders", "order_id", "customer_id", types=("unknown",))
@@ -22,7 +23,7 @@ def by_id(data: dict) -> dict[str, dict]:
 def test_build_erd():
     data = scene([ORDERS, CUSTOMERS], [REF])
     elements = by_id(data)
-    card, arrow = elements[table_id("orders")], elements[edge_ids(REF)[0]]
+    card, arrow = elements[table_id("orders")], elements[edge_ids([REF])[0]]
     row = column_id("orders", "customer_id")
 
     assert (data["type"], data["version"], data["files"]) == ("excalidraw", 2, {})
@@ -67,11 +68,9 @@ def test_format_methods(method, item):
     assert json.loads(getattr(ExcalidrawAdapter(), method)(item, layout=layout))
 
 
-def test_user_element_ids_get_a_neutral_seed():
-    assert ExcalidrawAdapter().element("rectangle", "mine", (0, 0, 1, 1))["seed"] == 1
-
-
 def test_unlabelled_relationship_is_a_bare_arrow():
     layout = ExcalidrawAdapter.layout.get_layout([ORDERS, CUSTOMERS], [])
     unlabelled = ref("customers", "orders", "customer_id", "customer_id")
-    assert [e["type"] for e in ExcalidrawAdapter().relationship_elements(unlabelled, "r", layout)] == ["arrow"]
+    assert [
+        e["type"] for e in ExcalidrawAdapter().relationship_elements(unlabelled, edge_ids([unlabelled])[0], layout)
+    ] == ["arrow"]

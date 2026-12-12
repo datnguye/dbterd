@@ -2,7 +2,6 @@
 
 from xml.etree import ElementTree as ET
 
-from dbterd.core.layout import ids
 from dbterd.core.models import Column, Ref, Table
 
 
@@ -29,18 +28,3 @@ def geometry(cell: ET.Element) -> tuple[float, float, float, float]:
     """Return a vertex's (x, y, width, height)."""
     box = cell.find("mxGeometry")
     return tuple(float(box.get(key)) for key in ("x", "y", "width", "height"))
-
-
-def table_id(name: str) -> str:
-    """The stable id of a table's container cell."""
-    return ids.table_id(name)
-
-
-def column_id(table_name: str, column: str) -> str:
-    """The stable id of a table row."""
-    return ids.column_id(table_name, column)
-
-
-def edge_ids(*refs: Ref) -> list[str]:
-    """The stable ids of relationship edges, in order."""
-    return ids.edge_ids(list(refs))
