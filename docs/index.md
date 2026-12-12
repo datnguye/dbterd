@@ -17,6 +17,8 @@ Transform your dbt artifact files or metadata into stunning Entity Relationship 
 
 [![dbterd stars](https://img.shields.io/github/stars/datnguye/dbterd.svg?logo=github&style=for-the-badge&label=Star%20this%20repo)](https://github.com/datnguye/dbterd)
 
+![dbt parse, dbterd run, then the ERD of a 900-model project in Excalidraw](assets/images/demo.gif)
+
 ---
 
 ## 🚀 Quick Start

@@ -103,7 +103,7 @@ Both conversions are done by those tools, not dbterd, so a style or two may get 
 
 ## How the layout is decided
 
-No manual dragging required (though nobody will stop you):
+No manual dragging required (though nobody will stop you). The same layout engine also draws the [Excalidraw](./generate-excalidraw.md) target, so both formats put every table in the same place:
 
 - **Each connected group of tables gets its own band**, so unrelated subject areas never tangle their lines together. Bands are packed side by side into rows, aiming for a screen-shaped (16:9) canvas rather than an endless scroll
 - **Parents sit left, children right**: tables are layered by their relationships, and parents (typically dimensions) are pulled right next to their nearest child to keep lines short
