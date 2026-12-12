@@ -126,7 +126,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
     def text(
         self, element_id: str, value: str, origin: Point, size: int = ROW_FONT_SIZE, family: int = COMIC_SHANNS, **props
     ) -> Element:
-        """Build a free-standing text element, sized from its characters (Excalidraw does not re-measure on load)."""
+        """Build a free-standing text element."""
         box = (origin[0], origin[1], self.text_width(value, size), size * LINE_HEIGHT)
         return self.element(
             "text",
@@ -272,6 +272,6 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         for arrow in (element for element in elements if element["type"] == "arrow"):
             bound = {"id": arrow["id"], "type": "arrow"}
             for end in ("startBinding", "endBinding"):
-                target = by_id.get((arrow.get(end) or {}).get("elementId"))
-                if target is not None and bound not in target["boundElements"]:
+                target = by_id[arrow[end]["elementId"]]
+                if bound not in target["boundElements"]:
                     target["boundElements"].append(bound)
