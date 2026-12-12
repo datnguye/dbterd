@@ -120,7 +120,7 @@ class DrawioAdapter(BaseTargetAdapter):
             ),
         ]
         for idc, col in enumerate(table.columns or []):
-            row_y = METRICS.row_top + METRICS.row_pitch * idc
+            row_y = self.layout.row_top(idc)
             cell_id = box.columns[col.name]
             row = (0, row_y, width, METRICS.row_height)
             cells.append(self.vertex(cell_id, self.layout.row_name(col, foreign_keys), NAME_STYLE, table_id, row))
@@ -129,18 +129,19 @@ class DrawioAdapter(BaseTargetAdapter):
 
     def relationship_cells(self, relationship: Ref, edge_id: str, layout: dict[str, TableBox]) -> list[ET.Element]:
         """Build an orthogonal edge from the parent's PK row to the child's FK row, labelled at both ends."""
-        child, parent = layout.get(relationship.table_map[1]), layout.get(relationship.table_map[0])
-        if not child or not parent:
+        parent, child = layout.get(relationship.table_map[0]), layout.get(relationship.table_map[1])
+        if not parent or not child:
             return []
 
         parent_column, child_column = relationship.column_map[0][0], relationship.column_map[1][0]
         label = relationship.relationship_label or ""
         label_offset = None
-        if child.x == parent.x:
+        side = self.layout.side(parent, child)
+        if side == "loop":
             style, offsets = f"{EDGE_STYLE}entryX=1;", ("6", "6")
             channel = parent.gutter_x + METRICS.card_room / 2
             label_offset = len(label) * METRICS.label_char_width / 2 + 8
-        elif child.x < parent.x:
+        elif side == "left":
             style, offsets, channel = f"{EDGE_STYLE}exitX=0;entryX=1;", ("-30", "6"), None
         else:
             style, offsets = EDGE_STYLE, ("6", "-30")

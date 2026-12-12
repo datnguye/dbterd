@@ -15,6 +15,7 @@ The existing adapters live in `dbterd/adapters/targets/` and include:
 - **D2** - Modern declarative diagramming
 - **DrawDB** - JSON format for DrawDB tool
 - **Draw.io** - diagrams.net XML with a relationship-aware layout
+- **Excalidraw** - hand-drawn JSON scene on the same layout engine
 
 ## Quick Start
 

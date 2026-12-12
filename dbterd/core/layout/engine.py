@@ -63,6 +63,20 @@ class ErdLayout:
         """Return the column type to print, blank when unknown (no catalog) rather than noise on every row."""
         return "" if column.data_type == UNKNOWN_TYPE else column.data_type
 
+    def row_top(self, index: int) -> int:
+        """Return the top of a table's `index`-th column row, relative to its card."""
+        return self.metrics.row_top + self.metrics.row_pitch * index
+
+    @staticmethod
+    def side(parent: TableBox, child: TableBox) -> str:
+        """Where an edge's child card sits against its parent: `right`, `left`, or `loop` when they share
+        a column (self references included)."""
+        if child.x >= parent.x + parent.width:
+            return "right"
+        if child.x + child.width <= parent.x:
+            return "left"
+        return "loop"
+
     def get_height(self, table: Table) -> int:
         """Return the table height: header, rows, and bottom padding."""
         return self.metrics.row_top + self.metrics.row_pitch * len(table.columns or []) + self.metrics.row_bottom
@@ -280,7 +294,7 @@ class ErdLayout:
                     height=self.get_height(table),
                     columns={col.name: column_id(table.name, col.name) for col in table.columns or []},
                     rows={
-                        col.name: y + self.metrics.row_top + self.metrics.row_pitch * idc + self.metrics.row_height / 2
+                        col.name: y + self.row_top(idc) + self.metrics.row_height / 2
                         for idc, col in enumerate(table.columns or [])
                     },
                     gutter_x=x + column_width,

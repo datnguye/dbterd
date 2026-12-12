@@ -23,6 +23,8 @@ ARTIST = 1
 CHAR_RATIO = 0.6
 LINE_HEIGHT = 1.25
 ROW_FONT_SIZE = 10
+TAG_FONT_SIZE = 8
+NAME_FONT_SIZE = 14
 METRICS = LayoutMetrics()
 Element = dict[str, Any]
 Point = tuple[float, float]
@@ -155,11 +157,11 @@ class ExcalidrawAdapter(BaseTargetAdapter):
                 f"{box.id}-tag",
                 table.resource_type.upper(),
                 (x + METRICS.padding, y + 8),
-                8,
+                TAG_FONT_SIZE,
                 strokeColor=tag_color(color),
                 **group,
             ),
-            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), 14, EXCALIFONT, **group),
+            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), NAME_FONT_SIZE, EXCALIFONT, **group),
         ]
         for col in table.columns or []:
             row_y = box.rows[col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
@@ -196,13 +198,14 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         source_y = parent.rows.get(parent_column, parent.y + parent.height / 2)
         target_y = child.rows.get(child_column, child.y + child.height / 2)
         parent_right, child_right = parent.x + parent.width, child.x + child.width
-        if child.x >= parent_right:
+        side = self.layout.side(parent, child)
+        if side == "right":
             start, end = (parent_right, source_y), (child.x, target_y)
             route = self.layout.get_route(
                 parent, child, parent_column, child_column, parent.channels.get(parent_column)
             )
             middle = (parent_right + child.x) / 2
-        elif child_right <= parent.x:
+        elif side == "left":
             start, end, route = (parent.x, source_y), (child_right, target_y), []
             middle = (parent.x + child_right) / 2
         else:
