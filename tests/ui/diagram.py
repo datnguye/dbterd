@@ -19,8 +19,8 @@ FILE_NAMES = {"drawio": "output.drawio", "excalidraw": "output.excalidraw"}
 NON_ROW_SUFFIXES = ("-t", "-tag", "-name", "-h", "-label")
 
 
-def generate(target: str, sample: str, out_dir: Path, **params) -> Path:
-    """Generate a sample's ERD into out_dir, as the CLI would name it, and return the file."""
+def generate(target: str, sample: str | Path, out_dir: Path, **params) -> Path:
+    """Generate a sample's (or any artifacts folder's) ERD into out_dir, as the CLI would name it."""
     out_dir.mkdir(parents=True, exist_ok=True)
     content = DbtErd(
         target=target, artifacts_dir=str(SAMPLES / sample), entity_name_format="table", output=str(out_dir), **params

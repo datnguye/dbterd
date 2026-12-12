@@ -160,7 +160,12 @@ test-integration = [
 
 # UI tests (renders output in the real draw.io viewer and Excalidraw)
 test-ui = [
-  {cmd = "pytest tests/ui -vv -m ui", help = "Run UI tests in a headless browser"},
+  {cmd = "pytest tests/ui -vv -m 'ui and not big'", help = "Run UI tests in a headless browser"},
+]
+
+# UI tests on a large real dbt project (clones it, runs dbt v2 on DuckDB)
+test-ui-big = [
+  {cmd = "pytest tests/ui -vv -m big", help = "Render a ~900-model dbt project both ways"},
 ]
 
 # Sync deps
@@ -307,7 +312,8 @@ addopts = "--strict-markers -v"  # Additional options (verbose output)
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks integration tests (deselect with '-m \"not integration\"')",
-    "ui: renders output in real diagram tools in a browser (needs `playwright install chromium`)"
+    "ui: renders output in real diagram tools in a browser (needs `playwright install chromium`)",
+    "big: clones a large dbt project and runs dbt v2 on it (network, minutes)"
 ]
 filterwarnings = [
     "ignore::DeprecationWarning:dbt.*:",  # Ignore dbt library deprecation warnings
