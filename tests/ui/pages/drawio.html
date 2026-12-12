@@ -18,7 +18,7 @@
       const graph = viewer.graph;
       const view = graph.view;
       const unscale = (x, y) => [x / view.scale - view.translate.x, y / view.scale - view.translate.y];
-      window.cells = Object.values(graph.model.cells)
+      window.result = Object.values(graph.model.cells)
         .map((cell) => [cell, view.getState(cell)])
         .filter(([, state]) => state)
         .map(([cell, state]) => ({

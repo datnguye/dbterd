@@ -15,15 +15,14 @@
   import { Excalidraw } from "https://esm.sh/@excalidraw/excalidraw@0.18.1?deps=react@19.1.0,react-dom@19.1.0";
 
   window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.18.1/dist/prod/";
-  const params = new URLSearchParams(location.search);
-  const file = params.get("file");
+  const file = new URLSearchParams(location.search).get("file");
   const scene = await (await fetch(file)).json();
   const onApi = (api) => {
     if (!api || window.api) return;
     window.api = api;
     setTimeout(() => {
       api.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.9 });
-      window.elements = JSON.parse(JSON.stringify(api.getSceneElements()));
+      window.result = JSON.parse(JSON.stringify(api.getSceneElements()));
       document.title = "ready";
     }, 1000);
   };
@@ -31,8 +30,6 @@
     React.createElement(Excalidraw, {
       initialData: { elements: scene.elements, appState: scene.appState, files: scene.files },
       excalidrawAPI: onApi,
-      viewModeEnabled: params.has("view"),
-      zenModeEnabled: params.has("view"),
     }),
   );
 </script>

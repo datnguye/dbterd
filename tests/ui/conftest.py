@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
@@ -16,7 +17,7 @@ DBT_V2 = ["uvx", "--quiet", "--prerelease", "allow", "--from", "dbt-core==2.0.0r
 
 
 @pytest.fixture(scope="session")
-def site(tmp_path_factory) -> tuple[Path, str]:
+def site(tmp_path_factory) -> Iterator[tuple[Path, str]]:
     """Serve the renderer pages, and the files the tests render, from one local folder."""
     root = tmp_path_factory.mktemp("site")
     for page in PAGES.iterdir():

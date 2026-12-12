@@ -10,7 +10,8 @@ from typing import Any, ClassVar
 from dbterd.core.adapters.target import BaseTargetAdapter
 from dbterd.core.layout.engine import ErdLayout
 from dbterd.core.layout.ids import ID_PREFIX, edge_ids
-from dbterd.core.layout.palette import INK, MUTED, header_color, tag_color
+from dbterd.core.layout.metrics import LayoutMetrics
+from dbterd.core.layout.palette import INK, MUTED, WHITE, header_color, tag_color
 from dbterd.core.layout.table_box import TableBox
 from dbterd.core.models import Ref, Table
 from dbterd.core.registry.decorators import register_target
@@ -21,9 +22,8 @@ COMIC_SHANNS = 8
 ARTIST = 1
 CHAR_RATIO = 0.6
 LINE_HEIGHT = 1.25
-HEADER_HEIGHT = 40
 ROW_FONT_SIZE = 10
-BACKGROUND = "#ffffff"
+METRICS = LayoutMetrics()
 Element = dict[str, Any]
 Point = tuple[float, float]
 
@@ -40,7 +40,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
 
     file_extension = ".excalidraw"
     default_filename = "output.excalidraw"
-    layout = ErdLayout()
+    layout = ErdLayout(METRICS)
 
     RELATIONSHIP_SYMBOLS: ClassVar[dict[str, str]] = {
         "0n": "crowfoot_many:crowfoot_many",
@@ -68,7 +68,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             "version": 2,
             "source": "https://github.com/datnguye/dbterd",
             "elements": elements,
-            "appState": {"viewBackgroundColor": BACKGROUND, "gridSize": 20},
+            "appState": {"viewBackgroundColor": WHITE, "gridSize": 20},
             "files": {},
         }
         return json.dumps(scene, indent=2, ensure_ascii=False) + "\n"
@@ -116,7 +116,9 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             **props,
         }
 
-    def text(self, element_id: str, value: str, origin: Point, size: int, family: int, **props) -> Element:
+    def text(
+        self, element_id: str, value: str, origin: Point, size: int = ROW_FONT_SIZE, family: int = COMIC_SHANNS, **props
+    ) -> Element:
         """Build a free-standing text element, sized from its characters (Excalidraw does not re-measure on load)."""
         box = (origin[0], origin[1], len(value) * size * CHAR_RATIO, size * LINE_HEIGHT)
         return self.element(
@@ -135,17 +137,16 @@ class ExcalidrawAdapter(BaseTargetAdapter):
     def table_elements(self, table: Table, box: TableBox, foreign_keys: set[str]) -> list[Element]:
         """Build a table's card, header and text rows, grouped so the table moves as one."""
         x, y, width, height, color = box.x, box.y, box.width, box.height, box.color
-        padding = self.layout.metrics.padding
         stroke = color or INK
         group = {"groupIds": [f"{box.id}-g"]}
         elements = [
             self.element(
-                "rectangle", box.id, (x, y, width, height), strokeColor=stroke, backgroundColor=BACKGROUND, **group
+                "rectangle", box.id, (x, y, width, height), strokeColor=stroke, backgroundColor=WHITE, **group
             ),
             self.element(
                 "rectangle",
                 f"{box.id}-h",
-                (x, y, width, HEADER_HEIGHT),
+                (x, y, width, METRICS.header_height),
                 strokeColor=stroke,
                 backgroundColor=header_color(color),
                 **group,
@@ -153,13 +154,12 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             self.text(
                 f"{box.id}-tag",
                 table.resource_type.upper(),
-                (x + padding, y + 8),
+                (x + METRICS.padding, y + 8),
                 8,
-                COMIC_SHANNS,
                 strokeColor=tag_color(color),
                 **group,
             ),
-            self.text(f"{box.id}-name", table.name, (x + padding, y + 20), 14, EXCALIFONT, **group),
+            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), 14, EXCALIFONT, **group),
         ]
         for col in table.columns or []:
             row_y = box.rows[col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
@@ -168,22 +168,18 @@ class ExcalidrawAdapter(BaseTargetAdapter):
                 self.text(
                     row_id,
                     self.layout.row_name(col, foreign_keys),
-                    (x + padding, row_y),
-                    ROW_FONT_SIZE,
-                    COMIC_SHANNS,
+                    (x + METRICS.padding, row_y),
                     **group,
                 )
             )
             type_label = self.layout.type_label(col)
             if type_label:
-                type_x = x + width - padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
+                type_x = x + width - METRICS.padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
                 elements.append(
                     self.text(
                         f"{row_id}-t",
                         type_label,
                         (type_x, row_y),
-                        ROW_FONT_SIZE,
-                        COMIC_SHANNS,
                         strokeColor=MUTED,
                         textAlign="right",
                         **group,
@@ -211,7 +207,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             middle = (parent.x + child_right) / 2
         else:
             start, end, route = (parent_right, source_y), (child_right, target_y), []
-            middle = max(parent_right, child_right) + self.layout.metrics.card_room / 2
+            middle = max(parent_right, child_right) + METRICS.card_room / 2
         points = [start, *(route or [(middle, source_y), (middle, target_y)]), end]
         return [point for index, point in enumerate(points) if index == 0 or point != points[index - 1]]
 
@@ -253,8 +249,6 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             f"{edge_id}-label",
             relationship.relationship_label,
             middle,
-            ROW_FONT_SIZE,
-            COMIC_SHANNS,
             strokeColor=MUTED,
             textAlign="center",
             verticalAlign="middle",
@@ -268,7 +262,8 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         """List each arrow on the cards it is bound to: Excalidraw expects both sides of a binding."""
         by_id = {element["id"]: element for element in elements}
         for arrow in (element for element in elements if element["type"] == "arrow"):
+            bound = {"id": arrow["id"], "type": "arrow"}
             for end in ("startBinding", "endBinding"):
                 target = by_id.get((arrow.get(end) or {}).get("elementId"))
-                if target is not None and {"id": arrow["id"], "type": "arrow"} not in target["boundElements"]:
-                    target["boundElements"].append({"id": arrow["id"], "type": "arrow"})
+                if target is not None and bound not in target["boundElements"]:
+                    target["boundElements"].append(bound)

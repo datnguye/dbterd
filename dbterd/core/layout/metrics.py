@@ -12,6 +12,7 @@ class LayoutMetrics:
     """
 
     padding: int = 16
+    header_height: int = 40
     title_char_width: float = 9
     row_char_width: float = 6.5
     label_char_width: float = 5

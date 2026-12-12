@@ -11,7 +11,7 @@ from dbterd.core.adapters.target import BaseTargetAdapter
 from dbterd.core.layout.engine import ErdLayout
 from dbterd.core.layout.ids import edge_ids
 from dbterd.core.layout.metrics import LayoutMetrics
-from dbterd.core.layout.palette import INK, MUTED, header_color, tag_color
+from dbterd.core.layout.palette import INK, MUTED, WHITE, header_color, tag_color
 from dbterd.core.layout.table_box import TableBox
 from dbterd.core.models import Ref, Table
 from dbterd.core.registry.decorators import register_target
@@ -26,7 +26,7 @@ TEXT = "text;whiteSpace=nowrap;spacing=0;"
 TABLE_STYLE = (
     f"swimlane;rounded=1;arcSize=12;absoluteArcSize=1;html=0;whiteSpace=nowrap;{SANS}fontSize=14;"
     f"fontColor={INK};fontStyle=1;align=left;verticalAlign=bottom;spacingLeft={METRICS.padding};spacingBottom=4;"
-    "startSize=40;strokeColor={stroke};strokeWidth=1;fillColor={header};swimlaneFillColor=#ffffff;"
+    f"startSize={METRICS.header_height};strokeColor={{stroke}};strokeWidth=1;fillColor={{header}};swimlaneFillColor={WHITE};"
     "swimlaneLine=1;collapsible=0;"
 )
 TAG_STYLE = f"{TEXT}{MONO}{MONO_SOURCE}fontSize=8;fontColor={{tag}};align=left;"

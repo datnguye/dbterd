@@ -38,17 +38,12 @@ def render(page: Page, site: tuple[Path, str], target: str, path: Path) -> list[
     served.write_bytes(path.read_bytes())
     page.goto(f"{base_url}/{target}.html?file={served.name}")
     page.wait_for_function("document.title === 'ready'", timeout=60_000)
-    return page.evaluate("window.cells" if target == "drawio" else "window.elements")
-
-
-def normalize(target: str, rendered: list[dict]) -> tuple[dict, dict, list]:
-    """Reduce a renderer's output to (tables, rows, edges)."""
-    return normalize_drawio(rendered) if target == "drawio" else normalize_excalidraw(rendered)
+    return page.evaluate("window.result")
 
 
 def normalize_drawio(cells: list[dict]) -> tuple[dict, dict, list]:
     """Read cards, rows and edge paths from the draw.io viewer's cell states."""
-    by_id = {cell["id"]: cell for cell in cells}
+    card_of = {cell["id"]: cell["parent"] if cell["parent"] != "1" else cell["id"] for cell in cells}
     tables = {
         cell["id"]: tuple(cell["box"])
         for cell in cells
@@ -59,17 +54,11 @@ def normalize_drawio(cells: list[dict]) -> tuple[dict, dict, list]:
         if cell["parent"] in tables and not cell["id"].endswith(NON_ROW_SUFFIXES):
             rows[cell["parent"]].append(cell["box"][1] + cell["box"][3] / 2)
     edges = [
-        (card_of(by_id, cell["source"]), card_of(by_id, cell["target"]), cell["points"])
+        (card_of[cell["source"]], card_of[cell["target"]], cell["points"])
         for cell in cells
         if cell["edge"] and is_dbterd(cell)
     ]
     return tables, rows, edges
-
-
-def card_of(by_id: dict[str, dict], cell_id: str) -> str:
-    """Return the table card a row (or the card itself) belongs to."""
-    cell = by_id[cell_id]
-    return cell["parent"] if cell["parent"] != "1" else cell_id
 
 
 def normalize_excalidraw(elements: list[dict]) -> tuple[dict, dict, list]:
@@ -95,6 +84,11 @@ def normalize_excalidraw(elements: list[dict]) -> tuple[dict, dict, list]:
         if element["type"] == "arrow" and is_dbterd(element)
     ]
     return tables, rows, edges
+
+
+def normalize(target: str, rendered: list[dict]) -> tuple[dict, dict, list]:
+    """Reduce a renderer's output to (tables, rows, edges)."""
+    return {"drawio": normalize_drawio, "excalidraw": normalize_excalidraw}[target](rendered)
 
 
 def is_dbterd(item: dict) -> bool:
