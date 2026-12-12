@@ -34,10 +34,8 @@ class TestDrawioAdapter:
     def test_edge_falls_back_to_table_when_column_unknown(self):
         unknown = ref("customers", "orders", "x", "y")
         cells = cells_by_id(DrawioAdapter().build_erd([ORDERS, CUSTOMERS], [unknown]))
-        assert (cells[edge_ids([unknown])[0]].get("source"), cells[edge_ids([unknown])[0]].get("target")) == (
-            T_CUSTOMERS,
-            T_ORDERS,
-        )
+        edge = cells[edge_ids([unknown])[0]]
+        assert (edge.get("source"), edge.get("target")) == (T_CUSTOMERS, T_ORDERS)
 
     def test_skips_relationship_to_missing_table(self):
         assert R_REF not in cells_by_id(DrawioAdapter().build_erd([ORDERS], [REF]))

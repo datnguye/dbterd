@@ -353,7 +353,8 @@ class ErdLayout:
         layout: dict[str, TableBox] = {}
         bottom = 0.0
         for (band, _, height, band_top), (x, y) in zip(*self.pack_bands(bands, shelf_width)):
-            self.shift(band, x, y - band_top)
+            for box in band.values():
+                box.shift(x, y - band_top)
             for name, box in band.items():
                 box.color = colors.get(name)
             layout |= band
@@ -381,7 +382,9 @@ class ErdLayout:
             left = min(layout[name].x for name in kept)
             bottom = max(layout[name].y + layout[name].height for name in kept)
             top = min(box.y for box in new.values())
-            self.shift(new, left - min(box.x for box in new.values()), bottom + self.metrics.gap - top)
+            dx, dy = left - min(box.x for box in new.values()), bottom + self.metrics.gap - top
+            for box in new.values():
+                box.shift(dx, dy)
 
     def pack_bands(
         self, bands: list[tuple[dict[str, TableBox], float, float, float]], width: float
@@ -455,12 +458,6 @@ class ErdLayout:
             columns[index].append(table)
             heapq.heappush(shortest_first, (height + self.get_height(table), index))
         return self.place(columns, top, [self.metrics.gap] * grid_columns)
-
-    @staticmethod
-    def shift(band: dict[str, TableBox], dx: float, dy: float) -> None:
-        """Move a placed band by (dx, dy), with its row anchors, gutters, channels, corridors and inlets."""
-        for box in band.values():
-            box.shift(dx, dy)
 
     @staticmethod
     def is_skip(ref: Ref, column_of: dict[str, int]) -> bool:

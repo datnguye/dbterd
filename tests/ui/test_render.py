@@ -8,7 +8,7 @@ Screenshots of every run land in test-results/ for a look by eye.
 
 import pytest
 
-from tests.ui.diagram import TARGETS, check_layout, generate, normalize, render
+from tests.ui.diagram import NORMALIZERS, TARGETS, check_layout, generate, render
 
 
 pytestmark = pytest.mark.ui
@@ -22,7 +22,7 @@ def test_diagram_is_aligned(page, site, tmp_path, target, sample):
     path = generate(target, sample, tmp_path / sample)
 
     rendered = render(page, site, target, path)
-    tables, rows, edges = normalize(target, rendered)
+    tables, rows, edges = NORMALIZERS[target](rendered)
     page.screenshot(path=f"test-results/{target}-{sample}.png")
 
     assert tables and edges

@@ -16,7 +16,6 @@ from dbterd.core.layout.ids import ID_PREFIX
 
 SAMPLES = Path(__file__).parents[2] / "samples"
 TOLERANCE = 2
-TARGETS = ("drawio", "excalidraw")
 NON_ROW_SUFFIXES = ("-t", "-tag", "-name", "-h", "-label")
 
 
@@ -86,9 +85,8 @@ def normalize_excalidraw(elements: list[dict]) -> tuple[dict, dict, list]:
     return tables, rows, edges
 
 
-def normalize(target: str, rendered: list[dict]) -> tuple[dict, dict, list]:
-    """Reduce a renderer's output to (tables, rows, edges)."""
-    return {"drawio": normalize_drawio, "excalidraw": normalize_excalidraw}[target](rendered)
+NORMALIZERS = {"drawio": normalize_drawio, "excalidraw": normalize_excalidraw}
+TARGETS = tuple(NORMALIZERS)
 
 
 def is_dbterd(item: dict) -> bool:

@@ -6,7 +6,7 @@ Opt-in: clones the project and runs dbt v2, so it needs network and a few minute
 
 import pytest
 
-from tests.ui.diagram import TARGETS, check_layout, generate, normalize, render
+from tests.ui.diagram import NORMALIZERS, TARGETS, check_layout, generate, render
 
 
 pytestmark = [pytest.mark.ui, pytest.mark.big]
@@ -20,7 +20,7 @@ SCOPES = {"full": {}, "dimensional": {"select": ["wildcard:*.dim_*", "wildcard:*
 def test_big_project_is_aligned(page, site, big_project, tmp_path, target, info_schema, scope):
     path = generate(target, big_project, tmp_path / scope, info_schema=info_schema, **SCOPES[scope])
 
-    tables, rows, edges = normalize(target, render(page, site, target, path))
+    tables, rows, edges = NORMALIZERS[target](render(page, site, target, path))
     page.screenshot(path=f"test-results/big-{target}-{'info-schema' if info_schema else 'manifest'}-{scope}.png")
 
     assert len(tables) > (800 if scope == "full" else 50)

@@ -217,8 +217,11 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         else:
             start, end = (parent_right, source_y), (child_right, target_y)
             middle = max(parent_right, child_right) + METRICS.card_room / 2
-        channel = parent.channels.get(parent_column)
-        route = self.layout.get_route(parent, child, parent_column, child_column, channel) if side == "right" else []
+        route = (
+            self.layout.get_route(parent, child, parent_column, child_column, parent.channels.get(parent_column))
+            if side == "right"
+            else []
+        )
         points = [start, *(route or [(middle, source_y), (middle, target_y)]), end]
         return [point for index, point in enumerate(points) if index == 0 or point != points[index - 1]]
 
