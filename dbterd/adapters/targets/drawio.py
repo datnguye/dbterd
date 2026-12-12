@@ -116,7 +116,7 @@ class DrawioAdapter(BaseTargetAdapter):
                 table.resource_type.upper(),
                 TAG_STYLE.format(tag=tag_color(color)),
                 table_id,
-                (METRICS.padding, 8, width - 2 * METRICS.padding, 12),
+                (METRICS.padding, METRICS.tag_top, width - 2 * METRICS.padding, 12),
             ),
         ]
         for idc, col in enumerate(table.columns or []):

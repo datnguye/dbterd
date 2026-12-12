@@ -196,9 +196,12 @@ class TestPinning:
         assert bool(route) is routed
 
 
-def test_table_box_shift_moves_everything_and_records_the_offset():
-    box = TableBox(id=table_id("t"), x=0, y=0, width=10, height=10, columns={}, rows={"c": 5}, gutter_x=10, column=0)
-    box.channels, box.corridors, box.inlets = {"c": 20}, {"c": 30}, {("c", 1): 40}
-    box.shift(1, 2)
-    assert (box.x, box.y, box.gutter_x, box.rows, box.offset) == (1, 2, 11, {"c": 7}, (1, 2))
-    assert (box.channels, box.corridors, box.inlets) == ({"c": 21}, {"c": 32}, {("c", 1): 41})
+class TestTableBox:
+    def test_shift_moves_everything_and_records_the_offset(self):
+        box = TableBox(
+            id=table_id("t"), x=0, y=0, width=10, height=10, columns={}, rows={"c": 5}, gutter_x=10, column=0
+        )
+        box.channels, box.corridors, box.inlets = {"c": 20}, {"c": 30}, {("c", 1): 40}
+        box.shift(1, 2)
+        assert (box.x, box.y, box.gutter_x, box.rows, box.offset) == (1, 2, 11, {"c": 7}, (1, 2))
+        assert (box.channels, box.corridors, box.inlets) == ({"c": 21}, {"c": 32}, {("c", 1): 41})

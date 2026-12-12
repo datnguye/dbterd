@@ -25,6 +25,7 @@ LINE_HEIGHT = 1.25
 ROW_FONT_SIZE = 10
 TAG_FONT_SIZE = 8
 NAME_FONT_SIZE = 14
+NAME_TOP = 20
 METRICS = LayoutMetrics()
 Element = dict[str, Any]
 Point = tuple[float, float]
@@ -107,7 +108,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             "frameId": None,
             "index": None,
             "roundness": None,
-            "seed": int(element_id[len(ID_PREFIX) :][:8], 16),
+            "seed": int(element_id.removeprefix(ID_PREFIX)[:8], 16),
             "version": 1,
             "versionNonce": 0,
             "isDeleted": False,
@@ -161,12 +162,14 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             self.text(
                 f"{box.id}-tag",
                 table.resource_type.upper(),
-                (x + METRICS.padding, y + 8),
+                (x + METRICS.padding, y + METRICS.tag_top),
                 TAG_FONT_SIZE,
                 strokeColor=tag_color(color),
                 **group,
             ),
-            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), NAME_FONT_SIZE, EXCALIFONT, **group),
+            self.text(
+                f"{box.id}-name", table.name, (x + METRICS.padding, y + NAME_TOP), NAME_FONT_SIZE, EXCALIFONT, **group
+            ),
         ]
         for col in table.columns or []:
             row_y = box.rows[col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
@@ -205,17 +208,14 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         parent_right, child_right = parent.x + parent.width, child.x + child.width
         side = self.layout.side(parent, child)
         if side == "right":
-            start, end = (parent_right, source_y), (child.x, target_y)
-            route = self.layout.get_route(
-                parent, child, parent_column, child_column, parent.channels.get(parent_column)
-            )
-            middle = (parent_right + child.x) / 2
+            start, end, middle = (parent_right, source_y), (child.x, target_y), (parent_right + child.x) / 2
         elif side == "left":
-            start, end, route = (parent.x, source_y), (child_right, target_y), []
-            middle = (parent.x + child_right) / 2
+            start, end, middle = (parent.x, source_y), (child_right, target_y), (parent.x + child_right) / 2
         else:
-            start, end, route = (parent_right, source_y), (child_right, target_y), []
+            start, end = (parent_right, source_y), (child_right, target_y)
             middle = max(parent_right, child_right) + METRICS.card_room / 2
+        channel = parent.channels.get(parent_column)
+        route = self.layout.get_route(parent, child, parent_column, child_column, channel) if side == "right" else []
         points = [start, *(route or [(middle, source_y), (middle, target_y)]), end]
         return [point for index, point in enumerate(points) if index == 0 or point != points[index - 1]]
 
