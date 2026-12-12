@@ -116,8 +116,9 @@ docs = [
   "mkdocs-material >=9.1.5",
   "mike >=1.1.2",
 ]
+# UI test dependencies subset (also run `playwright install chromium`)
 ui = [
-    "pytest-playwright>=0.7.0",
+  "pytest-playwright>=0.7.0",
 ]
 
 [tool.poe.tasks]

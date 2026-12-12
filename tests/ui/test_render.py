@@ -13,10 +13,10 @@ from tests.ui.diagram import TARGETS, check_layout, generate, normalize, render
 
 pytestmark = pytest.mark.ui
 
-SAMPLES = ["jaffle-shop", "dbtresto"]
+PROJECTS = ["jaffle-shop", "dbtresto"]
 
 
-@pytest.mark.parametrize("sample", SAMPLES)
+@pytest.mark.parametrize("sample", PROJECTS)
 @pytest.mark.parametrize("target", TARGETS)
 def test_diagram_is_aligned(page, site, tmp_path, target, sample):
     path = generate(target, sample, tmp_path / sample)

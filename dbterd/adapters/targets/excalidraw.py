@@ -118,11 +118,16 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             **props,
         }
 
+    @staticmethod
+    def text_width(value: str, size: int = ROW_FONT_SIZE) -> float:
+        """Estimate a text's width: Excalidraw does not re-measure free-standing text on load."""
+        return len(value) * size * CHAR_RATIO
+
     def text(
         self, element_id: str, value: str, origin: Point, size: int = ROW_FONT_SIZE, family: int = COMIC_SHANNS, **props
     ) -> Element:
         """Build a free-standing text element, sized from its characters (Excalidraw does not re-measure on load)."""
-        box = (origin[0], origin[1], len(value) * size * CHAR_RATIO, size * LINE_HEIGHT)
+        box = (origin[0], origin[1], self.text_width(value, size), size * LINE_HEIGHT)
         return self.element(
             "text",
             element_id,
@@ -176,7 +181,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
             )
             type_label = self.layout.type_label(col)
             if type_label:
-                type_x = x + width - METRICS.padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
+                type_x = x + width - METRICS.padding - self.text_width(type_label)
                 elements.append(
                     self.text(
                         f"{row_id}-t",
