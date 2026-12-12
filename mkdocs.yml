@@ -24,6 +24,7 @@ nav:
         - GraphViz: nav/guide/targets/generate-graphviz.md
         - DrawDB: nav/guide/targets/generate-drawdb.md
         - Draw.io: nav/guide/targets/generate-drawio.md
+        - Excalidraw: nav/guide/targets/generate-excalidraw.md
         - JSON: nav/guide/targets/generate-json.md
       - Metadata:
         - Ignore Tests: nav/metadata/ignore_in_erd.md

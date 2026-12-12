@@ -8,6 +8,7 @@ from bisect import bisect_left, bisect_right, insort
 from collections import Counter, deque
 from collections.abc import Iterable, Iterator
 from graphlib import TopologicalSorter
+import hashlib
 import heapq
 import math
 from typing import ClassVar, Optional
@@ -26,6 +27,7 @@ MONO = "fontFamily=Geist Mono;"
 MONO_SOURCE = "fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DGeist%2BMono;"
 TEXT = "text;whiteSpace=nowrap;spacing=0;"
 UNKNOWN_TYPE = "unknown"
+ID_PREFIX = "dbterd-"
 ASPECT = 16 / 9
 
 PADDING = 16
@@ -98,8 +100,8 @@ class DrawioAdapter(BaseTargetAdapter):
         ET.SubElement(root, "mxCell", id="0")
         ET.SubElement(root, "mxCell", id="1", parent="0")
 
-        for idx, relationship in enumerate(relationships):
-            root.extend(self.relationship_cells(relationship, idx, layout))
+        for edge_id, relationship in zip(self.get_edge_ids(relationships), relationships):
+            root.extend(self.relationship_cells(relationship, edge_id, layout))
         for table in tables:
             root.extend(self.table_cells(table, layout[table.name], foreign_keys.get(table.name, set())))
 
@@ -113,7 +115,24 @@ class DrawioAdapter(BaseTargetAdapter):
 
     def format_relationship(self, relationship: Ref, **kwargs) -> str:
         """Format a single relationship as draw.io cells (required by base class)."""
-        return self.to_xml(self.relationship_cells(relationship, kwargs.get("idx", 0), kwargs.get("layout", {})))
+        edge_id = self.get_edge_ids([relationship])[0]
+        return self.to_xml(self.relationship_cells(relationship, edge_id, kwargs.get("layout", {})))
+
+    @staticmethod
+    def stable_id(*parts: str) -> str:
+        """Derive an element id from names, so the same table keeps the same id from one run to the next."""
+        digest = hashlib.blake2b("\x1f".join(parts).encode("utf-8"), digest_size=5).hexdigest()
+        return f"{ID_PREFIX}{digest}"
+
+    def get_edge_ids(self, relationships: list[Ref]) -> list[str]:
+        """Return one stable id per relationship, suffixed when two relationships share tables and columns."""
+        seen: Counter[str] = Counter()
+        ids = []
+        for ref in relationships:
+            edge_id = self.stable_id("r", *ref.table_map, *ref.column_map[0], "|", *ref.column_map[1])
+            seen[edge_id] += 1
+            ids.append(edge_id if seen[edge_id] == 1 else f"{edge_id}-{seen[edge_id]}")
+        return ids
 
     @staticmethod
     def to_xml(cells: list[ET.Element]) -> str:
@@ -338,7 +357,7 @@ class DrawioAdapter(BaseTargetAdapter):
         return columns
 
     def place(
-        self, columns: list[list[Table]], top: float, ids: dict[str, int], gaps: list[float], center: bool = False
+        self, columns: list[list[Table]], top: float, gaps: list[float], center: bool = False
     ) -> tuple[dict[str, dict], float]:
         """Stack each column of tables top-down, columns left to right; return the layout and its bottom.
 
@@ -353,14 +372,14 @@ class DrawioAdapter(BaseTargetAdapter):
             y = top + ((tallest - height) / 2 if center else 0)
             column_width = max((self.get_width(table) for table in column), default=0)
             for table in column:
-                idx = ids[table.name]
+                table_id = self.stable_id("t", table.name)
                 layout[table.name] = {
-                    "id": f"t{idx}",
+                    "id": table_id,
                     "x": x,
                     "y": y,
                     "width": self.get_width(table),
                     "height": self.get_height(table),
-                    "columns": {col.name: f"t{idx}-c{idc}" for idc, col in enumerate(table.columns or [])},
+                    "columns": {col.name: self.stable_id("c", table.name, col.name) for col in table.columns or []},
                     "rows": {
                         col.name: y + ROW_TOP + ROW_PITCH * idc + ROW_HEIGHT / 2
                         for idc, col in enumerate(table.columns or [])
@@ -383,7 +402,6 @@ class DrawioAdapter(BaseTargetAdapter):
         cut crossings. Bands are packed tallest first (see pack_bands) and the grid fills the same width:
         one canvas sized for 16:9 from the total area.
         """
-        ids = {table.name: idx for idx, table in enumerate(tables)}
         edges = self.get_edges(tables, relationships)
         ranks = self.get_ranks(edges)
         labels = [len(ref.relationship_label or "") for ref in relationships]
@@ -400,8 +418,7 @@ class DrawioAdapter(BaseTargetAdapter):
                 refs_of[component_of[parent]].append(ref)
 
         bands = [
-            self.build_band(component, refs, ranks, neighbours, ids, gutter)
-            for component, refs in zip(components, refs_of)
+            self.build_band(component, refs, ranks, neighbours, gutter) for component, refs in zip(components, refs_of)
         ]
 
         placed = {name for band, *_ in bands for name in band}
@@ -420,7 +437,7 @@ class DrawioAdapter(BaseTargetAdapter):
                 box["color"] = colors.get(name)
             layout |= band
             bottom = max(bottom, y + height + GAP)
-        return layout | self.place_grid(isolated, bottom, ids, shelf_width)
+        return layout | self.place_grid(isolated, bottom, shelf_width)
 
     @staticmethod
     def pack_bands(
@@ -453,7 +470,6 @@ class DrawioAdapter(BaseTargetAdapter):
         refs: list[Ref],
         ranks: dict[str, int],
         neighbours: dict[str, set[str]],
-        ids: dict[str, int],
         gutter: float,
     ) -> tuple[dict[str, dict], float, float, float]:
         """Lay out one connected group at the origin: columns by rank, crossings cut, tall columns wrapped,
@@ -476,12 +492,12 @@ class DrawioAdapter(BaseTargetAdapter):
             max(gutter, 2 * CARD_ROOM + CHANNEL_STEP * (len(sources.get(index, ())) - 1 + inlets[index + 1]))
             for index in range(len(columns))
         ]
-        band, _ = self.place(columns, 0, ids, gaps, center=True)
+        band, _ = self.place(columns, 0, gaps, center=True)
         self.assign_channels(band, sources.values())
         top, bottom = self.route_skips(band, skips)
         return band, max(box["x"] + box["width"] for box in band.values()), bottom - top, top
 
-    def place_grid(self, tables: list[Table], top: float, ids: dict[str, int], width: float) -> dict[str, dict]:
+    def place_grid(self, tables: list[Table], top: float, width: float) -> dict[str, dict]:
         """Pack unrelated tables into as many columns as fit the width, each table into the shortest column."""
         mean_width = sum(self.get_width(table) + GAP for table in tables) / len(tables) if tables else 1
         grid_columns = max(1, min(len(tables), round(width / mean_width)))
@@ -491,7 +507,7 @@ class DrawioAdapter(BaseTargetAdapter):
             height, index = heapq.heappop(shortest_first)
             columns[index].append(table)
             heapq.heappush(shortest_first, (height + self.get_height(table), index))
-        return self.place(columns, top, ids, [GAP] * grid_columns)[0]
+        return self.place(columns, top, [GAP] * grid_columns)[0]
 
     @staticmethod
     def shift(band: dict[str, dict], dx: float, dy: float) -> None:
@@ -672,13 +688,30 @@ class DrawioAdapter(BaseTargetAdapter):
             cells.append(self.vertex(f"{cell_id}-t", self.type_label(col), TYPE_STYLE, table_id, row))
         return cells
 
-    def relationship_cells(self, relationship: Ref, idx: int, layout: dict[str, dict]) -> list[ET.Element]:
+    @staticmethod
+    def get_route(
+        parent: dict, child: dict, parent_column: str, child_column: str, channel: Optional[float]
+    ) -> list[tuple[float, float]]:
+        """Bend points from the parent row to the child row through the parent's channel, and through a corridor
+        and an inlet bus when the edge skips columns.
+
+        Empty when there is no channel or the rows are unknown.
+        """
+        if channel is None or parent_column not in parent["rows"] or child_column not in child["rows"]:
+            return []
+        source_y, target_y = parent["rows"][parent_column], child["rows"][child_column]
+        corridor = parent["corridors"].get(parent_column)
+        inlet = parent["inlets"].get((parent_column, child["column"]))
+        if child["column"] - parent["column"] > 1 and corridor is not None and inlet is not None:
+            return [(channel, source_y), (channel, corridor), (inlet, corridor), (inlet, target_y)]
+        return [(channel, source_y), (channel, target_y)]
+
+    def relationship_cells(self, relationship: Ref, edge_id: str, layout: dict[str, dict]) -> list[ET.Element]:
         """Build an orthogonal edge from the parent's PK row to the child's FK row, labelled at both ends."""
         child, parent = layout.get(relationship.table_map[1]), layout.get(relationship.table_map[0])
         if not child or not parent:
             return []
 
-        edge_id = f"r{idx}"
         parent_column, child_column = relationship.column_map[0][0], relationship.column_map[1][0]
         label = relationship.relationship_label or ""
         label_offset = None
@@ -704,14 +737,8 @@ class DrawioAdapter(BaseTargetAdapter):
         geometry = ET.SubElement(edge, "mxGeometry", relative="1", attrib={"as": "geometry"})
         if label_offset is not None:
             ET.SubElement(geometry, "mxPoint", x=str(label_offset), y="0", attrib={"as": "offset"})
-        if channel is not None and parent_column in parent["rows"] and child_column in child["rows"]:
-            source_y, target_y = parent["rows"][parent_column], child["rows"][child_column]
-            corridor = parent["corridors"].get(parent_column)
-            inlet = parent["inlets"].get((parent_column, child["column"]))
-            if child["column"] - parent["column"] > 1 and corridor is not None and inlet is not None:
-                route = [(channel, source_y), (channel, corridor), (inlet, corridor), (inlet, target_y)]
-            else:
-                route = [(channel, source_y), (channel, target_y)]
+        route = self.get_route(parent, child, parent_column, child_column, channel)
+        if route:
             points = ET.SubElement(geometry, "Array", attrib={"as": "points"})
             for x, y in route:
                 ET.SubElement(points, "mxPoint", x=str(x), y=str(y))
