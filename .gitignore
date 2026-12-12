@@ -148,3 +148,4 @@ requirements.txt
 .idea/
 *.swp
 *.swo
+test-results

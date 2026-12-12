@@ -116,6 +116,10 @@ docs = [
   "mkdocs-material >=9.1.5",
   "mike >=1.1.2",
 ]
+# UI test dependencies subset (also run `playwright install chromium`)
+ui = [
+  "pytest-playwright>=0.7.0",
+]
 
 [tool.poe.tasks]
 # =========================================================================================
@@ -153,6 +157,16 @@ test-cov = [
 # Integration tests (runs full dbterd and compares outputs)
 test-integration = [
   {cmd = "pytest tests/integration -vv -m integration", help = "Run integration tests"},
+]
+
+# UI tests (renders output in the real draw.io viewer and Excalidraw)
+test-ui = [
+  {cmd = "pytest tests/ui -vv -m 'ui and not big'", help = "Run UI tests in a headless browser"},
+]
+
+# UI tests on a large real dbt project (clones it, runs dbt v2 on DuckDB)
+test-ui-big = [
+  {cmd = "pytest tests/ui -vv -m big", help = "Render a ~900-model dbt project both ways"},
 ]
 
 # Sync deps
@@ -298,7 +312,9 @@ python_functions = "test_*"  # Pattern to recognize test functions
 addopts = "--strict-markers -v"  # Additional options (verbose output)
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks integration tests (deselect with '-m \"not integration\"')"
+    "integration: marks integration tests (deselect with '-m \"not integration\"')",
+    "ui: renders output in real diagram tools in a browser (needs `playwright install chromium`)",
+    "big: clones a large dbt project and runs dbt v2 on it (network, minutes)"
 ]
 filterwarnings = [
     "ignore::DeprecationWarning:dbt.*:",  # Ignore dbt library deprecation warnings

@@ -6,7 +6,7 @@
   <img src="assets/logo.svg" alt="dbterd logo" width="200" height="80">
 </div>
 
-Transform your dbt artifact files or metadata into stunning Entity Relationship Diagrams using multiple formats: DBML, Mermaid, PlantUML, GraphViz, D2, DrawDB, Draw.io, and a canonical JSON payload
+Transform your dbt artifact files or metadata into stunning Entity Relationship Diagrams using multiple formats: DBML, Mermaid, PlantUML, GraphViz, D2, DrawDB, Draw.io, Excalidraw, and a canonical JSON payload
 
 [![docs](https://img.shields.io/badge/docs-visit%20site-blue?style=flat&logo=gitbook&logoColor=white)](https://dbterd.datnguye.me/)
 [![PyPI version](https://badge.fury.io/py/dbterd.svg)](https://pypi.org/project/dbterd/)
@@ -16,6 +16,8 @@ Transform your dbt artifact files or metadata into stunning Entity Relationship 
 [![codecov](https://codecov.io/gh/datnguye/dbterd/graph/badge.svg?token=N7DMQBLH4P)](https://codecov.io/gh/datnguye/dbterd)
 
 [![dbterd stars](https://img.shields.io/github/stars/datnguye/dbterd.svg?logo=github&style=for-the-badge&label=Star%20this%20repo)](https://github.com/datnguye/dbterd)
+
+![dbt parse, dbterd run, then the ERD of a 900-model project in Excalidraw](assets/images/demo.gif)
 
 ---
 
@@ -57,6 +59,7 @@ For detailed configuration options, see our [CLI References](./nav/guide/cli-ref
 | **[D2](https://d2lang.com/)** | Modern diagram scripting | Beautiful, customizable diagrams |
 | **[DrawDB](https://drawdb.vercel.app/)** | Web-based database designer | Interactive database design |
 | **[Draw.io](https://app.diagrams.net/)** | diagrams.net XML | Polished, hand-tweakable diagrams; exports to Visio, imports into Lucidchart |
+| **[Excalidraw](https://excalidraw.com/)** | Hand-drawn-style whiteboard scene | Sketching and annotating around the model |
 | **[JSON](./nav/guide/targets/generate-json.md)** | Canonical, schema-validated ERD payload | Tooling & integrations (VS Code extension, custom apps) |
 
 ---

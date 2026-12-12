@@ -364,6 +364,8 @@ Supported target, please visit [Generate the Targets](https://dbterd.datnguye.me
     dbterd run -t plantuml
     dbterd run -t drawdb
     dbterd run -t drawio
+    dbterd run -t excalidraw
+    dbterd run -t json
     ```
 
 === "Sample-specific examples"

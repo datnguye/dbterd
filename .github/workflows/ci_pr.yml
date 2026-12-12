@@ -71,3 +71,25 @@ jobs:
         if: matrix.python-version == '3.10'
         run: |
           uv run poe test-integration
+
+  ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v3
+      - name: Install dependencies and browser
+        run: |
+          uv venv
+          uv sync --all-extras
+          uv run playwright install --with-deps chromium
+      - name: Render diagrams in draw.io and Excalidraw
+        run: uv run poe test-ui
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshots
+          path: test-results/

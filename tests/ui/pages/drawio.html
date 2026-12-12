@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>loading</title>
+  <style>body { margin: 0; background: #f5f5f5; } #diagram { width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<div id="diagram"></div>
+<script src="https://viewer.diagrams.net/js/viewer-static.min.js"></script>
+<script>
+  // Renders ?file= with the real draw.io viewer and exposes every cell's laid-out geometry, in diagram units.
+  const file = new URLSearchParams(location.search).get("file");
+  fetch(file).then((response) => response.text()).then((xml) => {
+    const element = document.getElementById("diagram");
+    element.setAttribute("data-mxgraph", JSON.stringify({ xml, fit: true, toolbar: "zoom" }));
+    GraphViewer.createViewerForElement(element, (viewer) => {
+      const graph = viewer.graph;
+      const view = graph.view;
+      const unscale = (x, y) => [x / view.scale - view.translate.x, y / view.scale - view.translate.y];
+      window.result = Object.values(graph.model.cells)
+        .map((cell) => [cell, view.getState(cell)])
+        .filter(([, state]) => state)
+        .map(([cell, state]) => ({
+          id: cell.id,
+          parent: cell.parent && cell.parent.id,
+          edge: cell.edge,
+          value: typeof cell.value === "string" ? cell.value : "",
+          source: cell.source && cell.source.id,
+          target: cell.target && cell.target.id,
+          box: [...unscale(state.x, state.y), state.width / view.scale, state.height / view.scale],
+          points: (state.absolutePoints || []).filter(Boolean).map((p) => unscale(p.x, p.y)),
+        }));
+      document.title = "ready";
+    });
+  });
+</script>
+</body>
+</html>

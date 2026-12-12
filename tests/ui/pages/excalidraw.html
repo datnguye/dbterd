@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>loading</title>
+  <link rel="stylesheet" href="https://esm.sh/@excalidraw/excalidraw@0.18.1/dist/prod/index.css">
+  <style>html, body, #app { margin: 0; width: 100vw; height: 100vh; }</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  // Loads ?file= into the published Excalidraw package and exposes the scene as Excalidraw restored it.
+  import React from "https://esm.sh/react@19.1.0";
+  import { createRoot } from "https://esm.sh/react-dom@19.1.0/client";
+  import { Excalidraw } from "https://esm.sh/@excalidraw/excalidraw@0.18.1?deps=react@19.1.0,react-dom@19.1.0";
+
+  window.EXCALIDRAW_ASSET_PATH = "https://esm.sh/@excalidraw/excalidraw@0.18.1/dist/prod/";
+  const file = new URLSearchParams(location.search).get("file");
+  const scene = await (await fetch(file)).json();
+  const onApi = (api) => {
+    if (!api || window.api) return;
+    window.api = api;
+    setTimeout(() => {
+      api.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.9 });
+      window.result = JSON.parse(JSON.stringify(api.getSceneElements()));
+      document.title = "ready";
+    }, 1000);
+  };
+  createRoot(document.getElementById("app")).render(
+    React.createElement(Excalidraw, {
+      initialData: { elements: scene.elements, appState: scene.appState, files: scene.files },
+      excalidrawAPI: onApi,
+    }),
+  );
+</script>
+</body>
+</html>
