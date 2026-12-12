@@ -17,6 +17,7 @@ TARGET_OUTPUT_FILENAME = {
     "d2": "output.d2",
     "drawdb": "output.ddb",
     "drawio": "output.drawio",
+    "excalidraw": "output.excalidraw",
     "graphviz": "output.graphviz",
 }
 
@@ -95,6 +96,7 @@ class TestDbterdRun:
             ("model-contract", "drawdb", "model_contract", [], "output.ddb"),
             ("model-contract", "graphviz", "model_contract", [], "output.graphviz"),
             ("model-contract", "drawio", "model_contract", [], "output.drawio"),
+            ("model-contract", "excalidraw", "model_contract", [], "output.excalidraw"),
         ],
     )
     def test_run_and_compare_output(
