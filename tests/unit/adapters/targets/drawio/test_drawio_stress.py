@@ -190,8 +190,8 @@ class TestDrawioStress:
                     assert source1 == source2 or bottom1 < top2 or bottom2 < top1
 
     def test_parents_sit_next_to_their_nearest_child(self, diagram):
-        adapter = DrawioAdapter()
-        ranks = adapter.get_ranks(adapter.get_edges(diagram["tables"], diagram["refs"]))
+        layout = DrawioAdapter.layout
+        ranks = layout.get_ranks(layout.get_edges(diagram["tables"], diagram["refs"]))
         assert ranks["dim_customer"] == ranks["fct_sales"] - 1
 
     def test_small_groups_share_a_shelf(self, diagram):

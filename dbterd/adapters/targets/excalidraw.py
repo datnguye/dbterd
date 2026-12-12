@@ -5,19 +5,14 @@ laid out by the same engine as the draw.io target.
 """
 
 import json
-from typing import Any
+from typing import Any, ClassVar
 
-from dbterd.adapters.targets.drawio import (
-    CARD_ROOM,
-    ID_PREFIX,
-    INK,
-    MUTED,
-    NEUTRAL_HEADER,
-    PADDING,
-    SHADE,
-    TINT,
-    DrawioAdapter,
-)
+from dbterd.core.adapters.target import BaseTargetAdapter
+from dbterd.core.layout.engine import ErdLayout
+from dbterd.core.layout.ids import ID_PREFIX, edge_ids
+from dbterd.core.layout.metrics import LayoutMetrics
+from dbterd.core.layout.palette import INK, MUTED, header_color, tag_color
+from dbterd.core.layout.table_box import TableBox
 from dbterd.core.models import Ref, Table
 from dbterd.core.registry.decorators import register_target
 
@@ -30,16 +25,16 @@ LINE_HEIGHT = 1.25
 HEADER_HEIGHT = 40
 ROW_FONT_SIZE = 10
 BACKGROUND = "#ffffff"
-ARROWHEADS = {"1": "crowfoot_one", "N": "crowfoot_many", "0..N": "crowfoot_many"}
+METRICS = LayoutMetrics()
 Element = dict[str, Any]
 Point = tuple[float, float]
 
 
 @register_target("excalidraw", description="Excalidraw scene (.excalidraw JSON)")
-class ExcalidrawAdapter(DrawioAdapter):
+class ExcalidrawAdapter(BaseTargetAdapter):
     """Excalidraw format target adapter.
 
-    Reuses the draw.io layout (subject-area colours, layered bands, routed channels) and draws it
+    Draws the shared ERD layout (subject-area colours, layered bands, routed channels)
     as Excalidraw shapes: each table is a group of a card, a header and text rows, and each
     relationship an elbow arrow bound to both cards with crow's-foot ends. Open the file at
     https://excalidraw.com, in the Excalidraw VS Code extension, or in Obsidian Excalidraw.
@@ -47,14 +42,24 @@ class ExcalidrawAdapter(DrawioAdapter):
 
     file_extension = ".excalidraw"
     default_filename = "output.excalidraw"
+    layout = ErdLayout(METRICS)
+
+    RELATIONSHIP_SYMBOLS: ClassVar[dict[str, str]] = {
+        "0n": "crowfoot_many:crowfoot_many",
+        "1n": "crowfoot_many:crowfoot_one",
+        "01": "crowfoot_one:crowfoot_many",
+        "11": "crowfoot_one:crowfoot_one",
+        "nn": "crowfoot_many:crowfoot_many",
+    }
+    DEFAULT_SYMBOL = "crowfoot_one:crowfoot_many"  # n1, as parent:child arrowheads
 
     def build_erd(self, tables: list[Table], relationships: list[Ref], **kwargs) -> str:
         """Build the Excalidraw scene."""
-        layout = self.get_layout(tables, relationships)
-        foreign_keys = self.get_foreign_keys(relationships)
+        layout = self.layout.get_layout(tables, relationships)
+        foreign_keys = self.layout.get_foreign_keys(relationships)
 
         elements: list[Element] = []
-        for edge_id, relationship in zip(self.get_edge_ids(relationships), relationships):
+        for edge_id, relationship in zip(edge_ids(relationships), relationships):
             elements.extend(self.relationship_elements(relationship, edge_id, layout))
         for table in tables:
             elements.extend(self.table_elements(table, layout[table.name], foreign_keys.get(table.name, set())))
@@ -72,12 +77,12 @@ class ExcalidrawAdapter(DrawioAdapter):
 
     def format_table(self, table: Table, **kwargs) -> str:
         """Format a single table as Excalidraw elements (required by base class)."""
-        box = self.get_layout([table], [])[table.name]
+        box = self.layout.get_layout([table], [])[table.name]
         return json.dumps(self.table_elements(table, box, kwargs.get("foreign_keys", set())))
 
     def format_relationship(self, relationship: Ref, **kwargs) -> str:
         """Format a single relationship as Excalidraw elements (required by base class)."""
-        edge_id = self.get_edge_ids([relationship])[0]
+        edge_id = edge_ids([relationship])[0]
         return json.dumps(self.relationship_elements(relationship, edge_id, kwargs.get("layout", {})))
 
     def element(self, kind: str, element_id: str, box: tuple[float, float, float, float], **props) -> Element:
@@ -129,46 +134,46 @@ class ExcalidrawAdapter(DrawioAdapter):
             **{"textAlign": "left", "verticalAlign": "top", "containerId": None, **props},
         )
 
-    def table_elements(self, table: Table, box: dict, foreign_keys: set[str]) -> list[Element]:
+    def table_elements(self, table: Table, box: TableBox, foreign_keys: set[str]) -> list[Element]:
         """Build a table's card, header and text rows, grouped so the table moves as one."""
-        x, y, width, height, color = box["x"], box["y"], box["width"], box["height"], box["color"]
+        x, y, width, height, color = box.x, box.y, box.width, box.height, box.color
         stroke = color or INK
-        group = {"groupIds": [f"{box['id']}-g"]}
-        header = self.mix(color, "#ffffff", TINT) if color else NEUTRAL_HEADER
-        tag_color = self.mix(color, "#000000", SHADE) if color else MUTED
+        group = {"groupIds": [f"{box.id}-g"]}
         elements = [
             self.element(
-                "rectangle", box["id"], (x, y, width, height), strokeColor=stroke, backgroundColor=BACKGROUND, **group
+                "rectangle", box.id, (x, y, width, height), strokeColor=stroke, backgroundColor=BACKGROUND, **group
             ),
             self.element(
                 "rectangle",
-                f"{box['id']}-h",
+                f"{box.id}-h",
                 (x, y, width, HEADER_HEIGHT),
                 strokeColor=stroke,
-                backgroundColor=header,
+                backgroundColor=header_color(color),
                 **group,
             ),
             self.text(
-                f"{box['id']}-tag",
+                f"{box.id}-tag",
                 table.resource_type.upper(),
-                (x + PADDING, y + 8),
+                (x + METRICS.padding, y + 8),
                 8,
                 COMIC_SHANNS,
-                strokeColor=tag_color,
+                strokeColor=tag_color(color),
                 **group,
             ),
-            self.text(f"{box['id']}-name", table.name, (x + PADDING, y + 20), 14, EXCALIFONT, **group),
+            self.text(f"{box.id}-name", table.name, (x + METRICS.padding, y + 20), 14, EXCALIFONT, **group),
         ]
         for col in table.columns or []:
-            row_y = box["rows"][col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
+            row_y = box.rows[col.name] - ROW_FONT_SIZE * LINE_HEIGHT / 2
             marker = "# " if col.is_primary_key else "→ " if col.name in foreign_keys else ""
-            row_id = box["columns"][col.name]
+            row_id = box.columns[col.name]
             elements.append(
-                self.text(row_id, f"{marker}{col.name}", (x + PADDING, row_y), ROW_FONT_SIZE, COMIC_SHANNS, **group)
+                self.text(
+                    row_id, f"{marker}{col.name}", (x + METRICS.padding, row_y), ROW_FONT_SIZE, COMIC_SHANNS, **group
+                )
             )
-            type_label = self.type_label(col)
+            type_label = self.layout.type_label(col)
             if type_label:
-                type_x = x + width - PADDING - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
+                type_x = x + width - METRICS.padding - len(type_label) * ROW_FONT_SIZE * CHAR_RATIO
                 elements.append(
                     self.text(
                         f"{row_id}-t",
@@ -183,43 +188,45 @@ class ExcalidrawAdapter(DrawioAdapter):
                 )
         return elements
 
-    def get_points(self, parent: dict, child: dict, parent_column: str, child_column: str) -> list[Point]:
+    def get_points(self, parent: TableBox, child: TableBox, parent_column: str, child_column: str) -> list[Point]:
         """Return the absolute points of an orthogonal edge from the parent row to the child row.
 
         Left to right it leaves the parent's right side and follows the routed channel when the layout has one;
         a child to the left is entered from its right side; overlapping columns (self references) loop right.
         """
-        source_y = parent["rows"].get(parent_column, parent["y"] + parent["height"] / 2)
-        target_y = child["rows"].get(child_column, child["y"] + child["height"] / 2)
-        parent_right, child_right = parent["x"] + parent["width"], child["x"] + child["width"]
-        if child["x"] >= parent_right:
-            start, end = (parent_right, source_y), (child["x"], target_y)
-            route = self.get_route(parent, child, parent_column, child_column, parent["channels"].get(parent_column))
-            middle = (parent_right + child["x"]) / 2
-        elif child_right <= parent["x"]:
-            start, end, route = (parent["x"], source_y), (child_right, target_y), []
-            middle = (parent["x"] + child_right) / 2
+        source_y = parent.rows.get(parent_column, parent.y + parent.height / 2)
+        target_y = child.rows.get(child_column, child.y + child.height / 2)
+        parent_right, child_right = parent.x + parent.width, child.x + child.width
+        if child.x >= parent_right:
+            start, end = (parent_right, source_y), (child.x, target_y)
+            route = self.layout.get_route(
+                parent, child, parent_column, child_column, parent.channels.get(parent_column)
+            )
+            middle = (parent_right + child.x) / 2
+        elif child_right <= parent.x:
+            start, end, route = (parent.x, source_y), (child_right, target_y), []
+            middle = (parent.x + child_right) / 2
         else:
             start, end, route = (parent_right, source_y), (child_right, target_y), []
-            middle = max(parent_right, child_right) + CARD_ROOM / 2
+            middle = max(parent_right, child_right) + METRICS.card_room / 2
         points = [start, *(route or [(middle, source_y), (middle, target_y)]), end]
         return [point for index, point in enumerate(points) if index == 0 or point != points[index - 1]]
 
     @staticmethod
-    def binding(box: dict, point: Point) -> dict:
+    def binding(box: TableBox, point: Point) -> dict:
         """Bind an arrow end to a card at a fixed point, as ratios of the card size (Excalidraw 0.18 shape;
         newer versions migrate it on load)."""
-        ratio = ((point[0] - box["x"]) / box["width"], (point[1] - box["y"]) / box["height"])
-        return {"elementId": box["id"], "focus": 0, "gap": 0, "fixedPoint": [round(r, 4) for r in ratio]}
+        ratio = ((point[0] - box.x) / box.width, (point[1] - box.y) / box.height)
+        return {"elementId": box.id, "focus": 0, "gap": 0, "fixedPoint": [round(r, 4) for r in ratio]}
 
-    def relationship_elements(self, relationship: Ref, edge_id: str, layout: dict[str, dict]) -> list[Element]:
+    def relationship_elements(self, relationship: Ref, edge_id: str, layout: dict[str, TableBox]) -> list[Element]:
         """Build an elbow arrow from the parent's key row to the child's row, with crow's-foot ends and a label."""
         parent, child = layout.get(relationship.table_map[0]), layout.get(relationship.table_map[1])
         if not parent or not child:
             return []
         points = self.get_points(parent, child, relationship.column_map[0][0], relationship.column_map[1][0])
         (x0, y0), xs, ys = points[0], [p[0] for p in points], [p[1] for p in points]
-        parent_end, child_end = self.get_rel_symbol(relationship.type).split(":")
+        start_arrowhead, end_arrowhead = self.get_rel_symbol(relationship.type).split(":")
         arrow = self.element(
             "arrow",
             edge_id,
@@ -229,8 +236,8 @@ class ExcalidrawAdapter(DrawioAdapter):
             lastCommittedPoint=None,
             startBinding=self.binding(parent, points[0]),
             endBinding=self.binding(child, points[-1]),
-            startArrowhead=ARROWHEADS.get(parent_end, "crowfoot_many"),
-            endArrowhead=ARROWHEADS.get(child_end, "crowfoot_many"),
+            startArrowhead=start_arrowhead,
+            endArrowhead=end_arrowhead,
             elbowed=True,
             fixedSegments=None,
             startIsSpecial=None,

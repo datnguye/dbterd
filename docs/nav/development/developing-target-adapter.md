@@ -217,6 +217,28 @@ def build_erd(self, tables: list[Table], relationships: list[Ref], **kwargs) -> 
     return builder.build()
 ```
 
+## Helper: the ERD layout engine
+
+Text formats leave placement to their renderer. Formats that store coordinates (draw.io, Excalidraw, and whatever comes next) share one layout engine instead of inventing their own: `dbterd.core.layout`.
+
+```python
+from dbterd.core.layout.engine import ErdLayout
+from dbterd.core.layout.ids import edge_ids
+from dbterd.core.layout.metrics import LayoutMetrics
+
+layout = ErdLayout(LayoutMetrics())  # pass bigger row_pitch / char widths if your fonts run larger
+boxes = layout.get_layout(tables, relationships)  # table name -> TableBox
+for edge_id, ref in zip(edge_ids(relationships), relationships):
+    parent, child = boxes[ref.table_map[0]], boxes[ref.table_map[1]]
+    route = layout.get_route(parent, child, ref.column_map[0][0], ref.column_map[1][0], parent.channels.get(ref.column_map[0][0]))
+```
+
+Each `TableBox` holds the card (`x`, `y`, `width`, `height`), the centre height of every column row (`rows`), stable ids for the card and rows, its subject-area `color`, and the lanes its edges use. Draw those your way; the engine already picked where everything goes, coloured the subject areas, and routed every relationship.
+
+- **Ids** from `dbterd.core.layout.ids` are derived from names, so the same table keeps its id on every run
+- **Colours**: `dbterd.core.layout.palette` has the palette plus `header_color` and `tag_color`
+- **Merging into an existing diagram**: read where each table already sits and pass it as `pinned={table_name: (x, y)}`. Pinned tables stay put, new ones are laid out below them, and `get_route` stops returning routes between cards that no longer moved together
+
 ## Complete Example
 
 Here's a complete adapter that generates a simple custom format:

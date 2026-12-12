@@ -45,13 +45,13 @@ def test_build_erd():
     ids=["child right", "child left", "overlapping"],
 )
 def test_points_leave_and_enter_on_the_facing_sides(parent_x, child_x, expected_start, expected_end):
-    layout = ExcalidrawAdapter().get_layout([CUSTOMERS, ORDERS], [])
-    layout["customers"]["x"], layout["orders"]["x"] = parent_x, child_x
+    layout = ExcalidrawAdapter.layout.get_layout([CUSTOMERS, ORDERS], [])
+    layout["customers"].x, layout["orders"].x = parent_x, child_x
     parent, child = layout["customers"], layout["orders"]
 
     points = ExcalidrawAdapter().get_points(parent, child, "customer_id", "customer_id")
 
-    side = {"left": lambda box: box["x"], "right": lambda box: box["x"] + box["width"]}
+    side = {"left": lambda box: box.x, "right": lambda box: box.x + box.width}
     assert points[0][0] == side[expected_start](parent)
     assert points[-1][0] == side[expected_end](child)
     assert all(p[0] == q[0] or p[1] == q[1] for p, q in zip(points, points[1:]))
@@ -63,7 +63,7 @@ def test_relationship_to_missing_table_is_skipped():
 
 @pytest.mark.parametrize("method, item", [("format_table", ORDERS), ("format_relationship", REF)])
 def test_format_methods(method, item):
-    layout = ExcalidrawAdapter().get_layout([ORDERS, CUSTOMERS], [REF])
+    layout = ExcalidrawAdapter.layout.get_layout([ORDERS, CUSTOMERS], [REF])
     assert json.loads(getattr(ExcalidrawAdapter(), method)(item, layout=layout))
 
 
@@ -72,6 +72,6 @@ def test_user_element_ids_get_a_neutral_seed():
 
 
 def test_unlabelled_relationship_is_a_bare_arrow():
-    layout = ExcalidrawAdapter().get_layout([ORDERS, CUSTOMERS], [])
+    layout = ExcalidrawAdapter.layout.get_layout([ORDERS, CUSTOMERS], [])
     unlabelled = ref("customers", "orders", "customer_id", "customer_id")
     assert [e["type"] for e in ExcalidrawAdapter().relationship_elements(unlabelled, "r", layout)] == ["arrow"]

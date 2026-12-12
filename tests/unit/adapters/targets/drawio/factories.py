@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree as ET
 
-from dbterd.adapters.targets.drawio import DrawioAdapter
+from dbterd.core.layout import ids
 from dbterd.core.models import Column, Ref, Table
 
 
@@ -33,14 +33,14 @@ def geometry(cell: ET.Element) -> tuple[float, float, float, float]:
 
 def table_id(name: str) -> str:
     """The stable id of a table's container cell."""
-    return DrawioAdapter.stable_id("t", name)
+    return ids.table_id(name)
 
 
 def column_id(table_name: str, column: str) -> str:
     """The stable id of a table row."""
-    return DrawioAdapter.stable_id("c", table_name, column)
+    return ids.column_id(table_name, column)
 
 
 def edge_ids(*refs: Ref) -> list[str]:
     """The stable ids of relationship edges, in order."""
-    return DrawioAdapter().get_edge_ids(list(refs))
+    return ids.edge_ids(list(refs))
