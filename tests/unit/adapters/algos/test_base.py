@@ -59,6 +59,24 @@ class TestAlgoBase:
         assert isinstance(result, Table)
         assert result.exposures == []
 
+    def test_get_table_without_database(self):
+        """Adapters without a database level, such as dbt-spark, write `"database": null` to the manifest."""
+        manifest_node = mock.MagicMock(
+            database=None, schema_="Dev", identifier="Orders", columns={}, description="", meta={}
+        )
+        result = TestRelationshipAlgo().get_table(
+            node_name="model.package.orders", manifest_node=manifest_node, entity_name_format="schema.table"
+        )
+        assert (result.name, result.database, result.schema) == ("dev.orders", "", "dev")
+
+    def test_get_table_from_metadata_without_database(self):
+        """The Discovery API can return a null database too."""
+        node = {"uniqueId": "model.package.orders", "database": None, "schema": "Dev", "alias": "Orders"}
+        result = TestRelationshipAlgo().get_table_from_metadata(
+            model_metadata={"node": node}, entity_name_format="schema.table"
+        )
+        assert (result.name, result.database, result.schema) == ("dev.orders", "", "dev")
+
     def test_get_node_exposures_from_metadata_with_none_data(self):
         """Test that get_node_exposures_from_metadata handles None data by initializing an empty list."""
         algo = TestRelationshipAlgo()

@@ -429,7 +429,7 @@ class BaseAlgoAdapter(ABC):
             exposures = []
         node_name = model_metadata.get("node", {}).get("uniqueId")
         node_description = model_metadata.get("node", {}).get("description")
-        node_database = model_metadata.get("node", {}).get("database").lower()
+        node_database = (model_metadata.get("node", {}).get("database") or "").lower()
         node_schema = model_metadata.get("node", {}).get("schema").lower()
         node_label = model_metadata.get("node", {}).get("meta", {}).get("label")
         node_name_parts = node_name.split(".")
@@ -500,6 +500,8 @@ class BaseAlgoAdapter(ABC):
         if exposures is None:
             exposures = []
         node_name_parts = node_name.split(".")
+        # Adapters without a database level, such as dbt-spark, leave it null.
+        node_database = (manifest_node.database or "").lower()
         table = Table(
             name=self.get_table_name(
                 format=kwargs.get("entity_name_format"),
@@ -507,7 +509,7 @@ class BaseAlgoAdapter(ABC):
                     "resource": node_name_parts[0],
                     "package": node_name_parts[1],
                     "model": node_name_parts[2],
-                    "database": manifest_node.database.lower(),
+                    "database": node_database,
                     "schema": manifest_node.schema_.lower(),
                     "table": (
                         manifest_node.identifier.lower()
@@ -518,7 +520,7 @@ class BaseAlgoAdapter(ABC):
             ),
             node_name=node_name,
             raw_sql=self.get_compiled_sql(manifest_node),
-            database=manifest_node.database.lower(),
+            database=node_database,
             schema=manifest_node.schema_.lower(),
             columns=[],
             resource_type=node_name.split(".", maxsplit=1)[0],
