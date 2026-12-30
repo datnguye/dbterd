@@ -187,4 +187,4 @@ def is_satisfied_by_exposure(table: Table, rule: str = "") -> bool:
     """
     if not rule:
         return True
-    return rule in table.exposures
+    return rule in [exposure.lower() for exposure in table.exposures]

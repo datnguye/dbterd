@@ -1,3 +1,5 @@
+import pytest
+
 from dbterd.core import filter
 from dbterd.core.models import Table
 
@@ -102,6 +104,20 @@ class TestFilterExtended:
         # Test with non-matching exposure
         result = filter.is_satisfied_by_exposure(table=table, rule="nonexistent")
         assert result is False
+
+    @pytest.mark.parametrize("rule", ["exposure:Weekly_Report", "exposure:weekly_report"])
+    def test_exposure_selection_ignores_case(self, rule):
+        """Rules are lowercased, so exposure names must be compared the same way."""
+        table = Table(
+            name="test_table",
+            node_name="model.pkg.test_table",
+            database="test_db",
+            schema="test_schema",
+            exposures=["Weekly_Report"],
+        )
+
+        assert filter.is_selected_table(table, select_rules=[rule])
+        assert not filter.is_selected_table(table, exclude_rules=[rule])
 
     def test_has_unsupported_rule_with_none_rules(self):
         """Test has_unsupported_rule with None rules parameter."""
