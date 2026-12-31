@@ -31,3 +31,9 @@
 [data-md-color-scheme="slate"] img.drawio-snapshot {
   filter: invert(0.9) hue-rotate(180deg);
 }
+
+/* Material forces `height: auto` on images, which drops the height attribute of the ecosystem logos */
+.md-typeset td img[height="40"] {
+  height: 40px;
+  max-width: none;
+}
