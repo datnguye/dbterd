@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dbterd.datnguye.me/latest/schemas/erd/1.39.0/erd.json",
+  "$id": "https://dbterd.datnguye.me/latest/schemas/erd/1.39.1.dev1+g1e7c269/erd.json",
   "title": "dbterd ERD Payload",
   "description": "Entity Relationship Diagram payload produced by the dbterd `json` target.",
   "type": "object",
