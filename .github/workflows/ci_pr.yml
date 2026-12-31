@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           fail_ci_if_error: true
 
       - name: Smoke test clean install
-        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.10'
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
         run: |
           uv venv /tmp/smoke
           uv pip install -p /tmp/smoke/bin/python .
@@ -68,7 +68,7 @@ jobs:
           /tmp/smoke/bin/dbterd run -ad samples/jaffle-shop -o /tmp/smoke-out
 
       - name: Run integration tests
-        if: matrix.python-version == '3.10'
+        if: matrix.python-version == '3.11'
         run: |
           uv run poe test-integration
 

@@ -35,21 +35,20 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Documentation",
     "Topic :: Software Development :: Documentation",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Software Development :: Quality Assurance",
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "click>=8.1.7",
     "artifact-parser[dbt]>=2.0.0",
     "pyyaml>=6.0",
     "requests>=2.32.3",
-    "tomli>=2.0.0; python_version<'3.11'",
 ]
 
 [project.scripts]
@@ -68,7 +67,7 @@ excludes = ["tests", "tests/**/*"]
 
 [project.optional-dependencies]
 # Read the dbt 2.0 parquet info schema (`--info-schema`)
-info-schema = ["artifact-parser[info-schema]>=2.0.0"]
+info-schema = ["artifact-parser[info-schema]>=2.0.0", "pyarrow>=26.0.1"]
 
 # Development dependencies
 dev = [
@@ -84,7 +83,7 @@ dev = [
 
   # Code quality and formatting
   "ruff >=0.2.0",
-  "pre-commit >=2.20.0; python_version >= '3.11'",
+  "pre-commit >=2.20.0",
 
   # Task runner
   "poethepoet >=0.16.4",

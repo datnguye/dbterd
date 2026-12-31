@@ -1,6 +1,7 @@
 from pathlib import Path
-import sys
 from typing import Any, Optional
+
+import tomllib
 
 from dbterd import default
 from dbterd.constants import (
@@ -10,20 +11,6 @@ from dbterd.constants import (
     CONFIG_TEMPLATE_DBT_CORE,
 )
 from dbterd.helpers.yaml import YamlParseError, load_yaml_text
-
-
-if sys.version_info >= (3, 11):
-    import tomllib
-
-    TOMLDecodeError: type[Exception] = tomllib.TOMLDecodeError
-else:  # pragma: no cover
-    try:
-        import tomli as tomllib
-
-        TOMLDecodeError: type[Exception] = tomllib.TOMLDecodeError
-    except ImportError:
-        tomllib = None  # type: ignore
-        TOMLDecodeError: type[Exception] = ValueError  # type: ignore
 
 
 class ConfigError(Exception):
@@ -60,14 +47,11 @@ def has_dbterd_section(toml_path: Path) -> bool:
     Returns:
         True if [tool.dbterd] section exists, False otherwise
     """
-    if tomllib is None:
-        return False
-
     try:
         with open(toml_path, "rb") as f:
             data = tomllib.load(f)
             return "tool" in data and "dbterd" in data.get("tool", {})
-    except (OSError, TOMLDecodeError):
+    except (OSError, tomllib.TOMLDecodeError):
         return False
 
 
@@ -104,11 +88,8 @@ def load_toml_config(config_path: Path) -> dict[str, Any]:
         Configuration dictionary from [tool.dbterd] section
 
     Raises:
-        ConfigError: If TOML file is invalid or tomllib is not available
+        ConfigError: If TOML file is invalid
     """
-    if tomllib is None:
-        raise ConfigError("TOML support requires 'tomli' package for Python < 3.11. Install with: pip install tomli")
-
     try:
         with open(config_path, "rb") as f:
             data = tomllib.load(f)
@@ -116,7 +97,7 @@ def load_toml_config(config_path: Path) -> dict[str, Any]:
             return config if config else {}
     except OSError as e:
         raise ConfigError(f"Failed to read TOML file {config_path}: {e}") from e
-    except TOMLDecodeError as e:
+    except tomllib.TOMLDecodeError as e:
         raise ConfigError(f"Invalid TOML in {config_path}: {e}") from e
 
 

@@ -12,7 +12,7 @@ Transform your dbt artifact files or metadata into stunning Entity Relationship 
 [![PyPI version](https://badge.fury.io/py/dbterd.svg)](https://pypi.org/project/dbterd/)
 ![python-cli](https://img.shields.io/badge/CLI-Python-FFCE3E?labelColor=14354C&logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![python](https://img.shields.io/badge/Python-3.10|3.11|3.12|3.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.11|3.12|3.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org)
 [![codecov](https://codecov.io/gh/datnguye/dbterd/graph/badge.svg?token=N7DMQBLH4P)](https://codecov.io/gh/datnguye/dbterd)
 
 [![dbterd stars](https://img.shields.io/github/stars/datnguye/dbterd.svg?logo=github&style=for-the-badge&label=Star%20this%20repo)](https://github.com/datnguye/dbterd)
@@ -28,7 +28,7 @@ dbterd run -ad samples/dbtresto
 
 That's the whole ritual. Prefer clicking? The **[dbterd for VS Code](https://github.com/datnguye/dbterd-vscode)** extension draws interactive ERDs right in your editor.
 
-> Requires Python 3.10+ (on 3.9, pin `dbterd==1.25.*`). Keep [`artifact-parser`](https://github.com/datnguye/artifact-parser) current so new dbt versions parse: `pip install "artifact-parser[dbt]" --upgrade`.
+> Requires Python 3.11+ (on 3.10, pin `dbterd==1.38.*`; on 3.9, `dbterd==1.25.*`). Keep [`artifact-parser`](https://github.com/datnguye/artifact-parser) current so new dbt versions parse: `pip install "artifact-parser[dbt]" --upgrade`.
 
 ## 🎯 Relationship Detection
 
