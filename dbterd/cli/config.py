@@ -1,7 +1,6 @@
 from pathlib import Path
-from typing import Any, Optional
-
 import tomllib
+from typing import Any
 
 from dbterd import default
 from dbterd.constants import (
@@ -101,7 +100,7 @@ def load_toml_config(config_path: Path) -> dict[str, Any]:
         raise ConfigError(f"Invalid TOML in {config_path}: {e}") from e
 
 
-def find_config_file(start_dir: Optional[Path] = None) -> Optional[Path]:
+def find_config_file(start_dir: Path | None = None) -> Path | None:
     """Search for dbterd configuration file in current directory only.
 
     Searches in the following order:
@@ -130,7 +129,7 @@ def find_config_file(start_dir: Optional[Path] = None) -> Optional[Path]:
     return None
 
 
-def load_config(config_path: Optional[str] = None, start_dir: Optional[Path] = None) -> dict[str, Any]:
+def load_config(config_path: str | None = None, start_dir: Path | None = None) -> dict[str, Any]:
     """Load dbterd configuration from file.
 
     Supports both .dbterd.yml and pyproject.toml formats.

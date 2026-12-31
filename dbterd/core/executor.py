@@ -8,7 +8,6 @@ import importlib
 import importlib.metadata
 from pathlib import Path
 import pkgutil
-from typing import Optional
 
 from artifact_parser.core import OptionalDependencyError
 from artifact_parser.dbt_info_schema import parse_info_schema
@@ -76,7 +75,7 @@ class Executor:
         self.dirname_info_schema = "info_schema/v1"
         self.dbt: DbtInvocation = None
 
-    def run(self, node_unique_id: Optional[str] = None, **kwargs) -> tuple[list[Table], list[Ref]]:
+    def run(self, node_unique_id: str | None = None, **kwargs) -> tuple[list[Table], list[Ref]]:
         """Generate ERD from files."""
         logger.info(f"Using algorithm [{kwargs.get('algo')}]")
         kwargs = self.evaluate_kwargs(**kwargs)
@@ -151,7 +150,7 @@ class Executor:
         adapter_class = PluginRegistry.get_algo(module_name)
         return adapter_class()
 
-    def _check_if_any_unsupported_selection(self, select: Optional[list] = None, exclude: Optional[list] = None):
+    def _check_if_any_unsupported_selection(self, select: list | None = None, exclude: list | None = None):
         """Throw an error if detected any unsupported selections.
 
         Args:
@@ -215,8 +214,8 @@ class Executor:
     def _read_manifest(
         self,
         mp: str,
-        mv: Optional[int] = None,
-        policies: Optional[list[str]] = None,
+        mv: int | None = None,
+        policies: list[str] | None = None,
     ):
         """Read the Manifest content.
 
@@ -243,8 +242,8 @@ class Executor:
     def _read_catalog(
         self,
         cp: str,
-        cv: Optional[int] = None,
-        policies: Optional[list[str]] = None,
+        cv: int | None = None,
+        policies: list[str] | None = None,
     ):
         """Read the Catalog content.
 
@@ -320,7 +319,7 @@ class Executor:
             logger.error(str(e))
             raise click.FileError(f"Could not save the output: {e!s}") from e
 
-    def _set_single_node_selection(self, manifest, node_unique_id: str, type: Optional[str] = None, **kwargs) -> dict:
+    def _set_single_node_selection(self, manifest, node_unique_id: str, type: str | None = None, **kwargs) -> dict:
         """Override the Selection for the specific manifest node.
 
         Args:
@@ -344,7 +343,7 @@ class Executor:
         return kwargs
 
     @staticmethod
-    def _resolve_validation_policies(relax_policies: object) -> Optional[list[str]]:
+    def _resolve_validation_policies(relax_policies: object) -> list[str] | None:
         """Resolve the configured ``relax-policies`` value to a policy-name list.
 
         Accepts either a list (from ``.dbterd.yml`` / ``pyproject.toml``) or a
@@ -372,7 +371,7 @@ class Executor:
             f"`relax-policies` must be a list or comma-separated string, got: {type(relax_policies).__name__}"
         )
 
-    def _run_by_strategy(self, node_unique_id: Optional[str] = None, **kwargs) -> tuple[list[Table], list[Ref]]:
+    def _run_by_strategy(self, node_unique_id: str | None = None, **kwargs) -> tuple[list[Table], list[Ref]]:
         """Local File - Read artifacts and export the diagram file following the target."""
         if kwargs.get("dbt_cloud"):
             DbtCloudArtifact(**kwargs).get(artifacts_dir=kwargs.get("artifacts_dir"))

@@ -1,6 +1,5 @@
 import dataclasses
 import json
-from typing import Optional, Union
 
 
 class EnhancedJSONEncoder(json.JSONEncoder):  # pragma: no cover
@@ -12,7 +11,7 @@ class EnhancedJSONEncoder(json.JSONEncoder):  # pragma: no cover
         return super().default(o)
 
 
-def mask(obj: str, mask_keys: Optional[list[str]] = None) -> dict:
+def mask(obj: str, mask_keys: list[str] | None = None) -> dict:
     """Mask sensitive values in a JSON string.
 
     Args:
@@ -33,7 +32,7 @@ def mask(obj: str, mask_keys: Optional[list[str]] = None) -> dict:
     return obj_dict
 
 
-def to_json(obj: object, mask_keys: Optional[list[str]] = None) -> Union[str, dict]:
+def to_json(obj: object, mask_keys: list[str] | None = None) -> str | dict:
     """Convert object to JSON string.
 
     Args:

@@ -5,7 +5,7 @@ for visualization in Markdown files and documentation tools.
 """
 
 import re
-from typing import ClassVar, Optional
+from typing import ClassVar
 
 from dbterd.core.adapters.target import BaseTargetAdapter
 from dbterd.core.builder.text_builder import TextERDBuilder
@@ -89,7 +89,7 @@ class MermaidAdapter(BaseTargetAdapter):
         """
         return column_name.replace(" ", "-").replace(".", "__")
 
-    def match_complex_column_type(self, column_type: str) -> Optional[str]:
+    def match_complex_column_type(self, column_type: str) -> str | None:
         """Return the root type from nested complex types.
 
         For example, if the input is `Struct<field1 string, field2 string>`,

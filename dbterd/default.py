@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 import re
-from typing import Optional
 
 from dbterd.helpers.file import extract_artifact_version_from_file
 
@@ -73,27 +72,27 @@ def default_dbt_cloud_api_version() -> str:
     return os.environ.get("DBTERD_DBT_CLOUD_API_VERSION", "v2")
 
 
-def default_dbt_cloud_account_id() -> Optional[str]:
+def default_dbt_cloud_account_id() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_ACCOUNT_ID")
 
 
-def default_dbt_cloud_run_id() -> Optional[str]:
+def default_dbt_cloud_run_id() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_RUN_ID")
 
 
-def default_dbt_cloud_job_id() -> Optional[str]:
+def default_dbt_cloud_job_id() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_JOB_ID")
 
 
-def default_dbt_cloud_service_token() -> Optional[str]:
+def default_dbt_cloud_service_token() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_SERVICE_TOKEN")
 
 
-def default_dbt_cloud_environment_id() -> Optional[str]:
+def default_dbt_cloud_environment_id() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_ENVIRONMENT_ID")
 
 
-def default_dbt_cloud_query_file_path() -> Optional[str]:
+def default_dbt_cloud_query_file_path() -> str | None:
     return os.environ.get("DBTERD_DBT_CLOUD_QUERY_FILE_PATH")
 
 
@@ -112,7 +111,7 @@ def default_init_force() -> bool:
 SCHEMA_VERSION = re.compile(rb'"dbt_schema_version"\s*:\s*"([^"]+)"')
 
 
-def _schema_version_of(path: Path) -> Optional[str]:
+def _schema_version_of(path: Path) -> str | None:
     """Return an artifact's version without turning the whole file into Python objects."""
     try:
         match = SCHEMA_VERSION.search(path.read_bytes())
@@ -121,7 +120,7 @@ def _schema_version_of(path: Path) -> Optional[str]:
     return extract_artifact_version_from_file(match[1].decode()) if match else None
 
 
-def default_manifest_version(artifacts_dir: Optional[str] = None) -> Optional[str]:
+def default_manifest_version(artifacts_dir: str | None = None) -> str | None:
     """Auto-detect manifest.json version from metadata.
 
     Args:
@@ -140,7 +139,7 @@ def default_manifest_version(artifacts_dir: Optional[str] = None) -> Optional[st
     return _schema_version_of(Path(artifacts_dir) / "manifest.json")
 
 
-def default_catalog_version(artifacts_dir: Optional[str] = None) -> Optional[str]:
+def default_catalog_version(artifacts_dir: str | None = None) -> str | None:
     """Auto-detect catalog.json version from metadata.
 
     Args:
@@ -159,7 +158,7 @@ def default_catalog_version(artifacts_dir: Optional[str] = None) -> Optional[str
     return _schema_version_of(Path(artifacts_dir) / "catalog.json")
 
 
-def default_output_file_name() -> Optional[str]:
+def default_output_file_name() -> str | None:
     """Default output file name.
 
     Returns:
@@ -168,7 +167,7 @@ def default_output_file_name() -> Optional[str]:
     return os.environ.get("DBTERD_OUTPUT_FILE_NAME")
 
 
-def default_dbt_target() -> Optional[str]:
+def default_dbt_target() -> str | None:
     """Default dbt target name.
 
     Returns:

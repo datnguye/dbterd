@@ -6,7 +6,6 @@ Requires manifest v12+ (dbt 1.9+) for the `to` and `to_columns` fields.
 """
 
 import re
-from typing import Optional, Union
 
 from dbterd.constants import TEST_META_RELATIONSHIP_TYPE
 from dbterd.core.adapters.algo import BaseAlgoAdapter
@@ -16,7 +15,7 @@ from dbterd.helpers.log import logger
 from dbterd.types import Catalog, InfoSchema, Manifest
 
 
-def _resolve_ref_to_node_id(to_str: str, manifest_nodes: dict) -> Optional[str]:
+def _resolve_ref_to_node_id(to_str: str, manifest_nodes: dict) -> str | None:
     """Resolve an unrendered ``ref(...)`` constraint.to to a manifest node unique ID.
 
     dbt does not always render the contract foreign-key ``to`` down to a relation
@@ -53,7 +52,7 @@ def _resolve_ref_to_node_id(to_str: str, manifest_nodes: dict) -> Optional[str]:
     return None
 
 
-def _resolve_to_node_id(to_str: str, manifest_nodes: dict) -> Optional[str]:
+def _resolve_to_node_id(to_str: str, manifest_nodes: dict) -> str | None:
     """Resolve constraint.to to a manifest node unique ID.
 
     Handles both shapes dbt may emit for a contract foreign-key ``to``:
@@ -168,13 +167,13 @@ def _constraint_value(constraint, key: str):
     return getattr(value, "value", value)
 
 
-def _constraints_of_type(constraints: Optional[list], constraint_type: str) -> list:
+def _constraints_of_type(constraints: list | None, constraint_type: str) -> list:
     """Filter constraints (manifest objects or info schema dicts) by their type."""
     return [c for c in constraints or [] if _constraint_value(c, "type") == constraint_type]
 
 
 def _column_fk_refs(
-    node_name: str, node_meta: Optional[dict], column_name: str, column_meta: Optional[dict], constraints, nodes: dict
+    node_name: str, node_meta: dict | None, column_name: str, column_meta: dict | None, constraints, nodes: dict
 ) -> list[Ref]:
     """Build the relationships of a column's foreign_key constraints.
 
@@ -210,7 +209,7 @@ def _column_fk_refs(
     return refs
 
 
-def _model_fk_refs(node_name: str, node_meta: Optional[dict], constraints, nodes: dict) -> list[Ref]:
+def _model_fk_refs(node_name: str, node_meta: dict | None, constraints, nodes: dict) -> list[Ref]:
     """Build the relationships of a model's model-level foreign_key constraints.
 
     Args:
@@ -309,9 +308,9 @@ class ModelContractAlgo(BaseAlgoAdapter):
 
     def find_related_nodes_by_id(
         self,
-        manifest: Union[Manifest, dict],
+        manifest: Manifest | dict,
         node_unique_id: str,
-        type: Optional[str] = None,
+        type: str | None = None,
         **kwargs,
     ) -> list[str]:
         """Find FK models related to the input model ID via constraints.

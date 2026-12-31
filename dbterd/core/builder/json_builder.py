@@ -3,8 +3,9 @@
 This module provides a builder for JSON-based ERD formats.
 """
 
+from collections.abc import Callable
 import json
-from typing import Any, Callable
+from typing import Any
 
 from dbterd.core.builder.base_builder import BaseERDBuilder
 from dbterd.core.models import Ref, Table

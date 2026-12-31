@@ -1,5 +1,3 @@
-from typing import Union
-
 from artifact_parser.dbt.generated.models.catalog.catalog_v1 import CatalogV1
 from artifact_parser.dbt.generated.models.manifest.manifest_v1 import ManifestV1
 from artifact_parser.dbt.generated.models.manifest.manifest_v2 import ManifestV2
@@ -16,23 +14,23 @@ from artifact_parser.dbt.generated.models.manifest.manifest_v12 import ManifestV
 from artifact_parser.dbt_info_schema import InfoSchemaV1
 
 
-Manifest = Union[
-    ManifestV1,
-    ManifestV2,
-    ManifestV3,
-    ManifestV4,
-    ManifestV5,
-    ManifestV6,
-    ManifestV7,
-    ManifestV8,
-    ManifestV9,
-    ManifestV10,
-    ManifestV11,
-    ManifestV12,
-]
+Manifest = (
+    ManifestV1
+    | ManifestV2
+    | ManifestV3
+    | ManifestV4
+    | ManifestV5
+    | ManifestV6
+    | ManifestV7
+    | ManifestV8
+    | ManifestV9
+    | ManifestV10
+    | ManifestV11
+    | ManifestV12
+)
 
-# If a new version of Catalog is added, replace with `Union[CatalogV1, CatalogV2, ...]`.
+# If a new version of Catalog is added, replace with `CatalogV1 | CatalogV2 | ...`.
 Catalog = CatalogV1
 
-# If a new version of the info schema is added, replace with `Union[InfoSchemaV1, InfoSchemaV2, ...]`.
+# If a new version of the info schema is added, replace with `InfoSchemaV1 | InfoSchemaV2 | ...`.
 InfoSchema = InfoSchemaV1

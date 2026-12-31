@@ -13,7 +13,7 @@ def _generate_test_cases():
     """Generate test cases for all adapters and relationship types."""
     test_cases = []
     for adapter_class, symbols in ADAPTER_REL_SYMBOL_CONFIGS:
-        for rel_type, symbol in zip(RELATIONSHIP_TYPES, symbols):
+        for rel_type, symbol in zip(RELATIONSHIP_TYPES, symbols, strict=True):
             test_cases.append((adapter_class, rel_type, symbol))
     return test_cases
 

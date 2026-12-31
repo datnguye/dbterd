@@ -226,8 +226,6 @@ exclude_lines = [
 ]
 
 [tool.ruff]
-# Python target version
-target-version = "py39"
 # Line length to match black
 line-length = 120
 # Include all Python files

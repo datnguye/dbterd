@@ -1,3 +1,4 @@
+from itertools import pairwise
 import json
 
 import pytest
@@ -55,7 +56,7 @@ def test_points_leave_and_enter_on_the_facing_sides(parent_x, child_x, expected_
     side = {"left": lambda box: box.x, "right": lambda box: box.x + box.width}
     assert points[0][0] == side[expected_start](parent)
     assert points[-1][0] == side[expected_end](child)
-    assert all(p[0] == q[0] or p[1] == q[1] for p, q in zip(points, points[1:]))
+    assert all(p[0] == q[0] or p[1] == q[1] for p, q in pairwise(points))
 
 
 def test_relationship_to_missing_table_is_skipped():

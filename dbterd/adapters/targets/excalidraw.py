@@ -60,7 +60,7 @@ class ExcalidrawAdapter(BaseTargetAdapter):
         foreign_keys = self.layout.get_foreign_keys(relationships)
 
         elements: list[Element] = []
-        for edge_id, relationship in zip(edge_ids(relationships), relationships):
+        for edge_id, relationship in zip(edge_ids(relationships), relationships, strict=True):
             elements.extend(self.relationship_elements(relationship, edge_id, layout))
         for table in tables:
             elements.extend(self.table_elements(table, layout[table.name], foreign_keys.get(table.name, set())))

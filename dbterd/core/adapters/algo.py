@@ -7,7 +7,6 @@ and defines the interface that subclasses must implement.
 
 from abc import ABC, abstractmethod
 import copy
-from typing import Optional, Union
 
 import click
 
@@ -34,7 +33,7 @@ class BaseAlgoAdapter(ABC):
 
     """
 
-    def parse(self, manifest: Manifest, catalog: Union[str, Catalog], **kwargs) -> tuple[list[Table], list[Ref]]:
+    def parse(self, manifest: Manifest, catalog: str | Catalog, **kwargs) -> tuple[list[Table], list[Ref]]:
         """
         Parse dbt artifacts to extract tables and relationships.
 
@@ -141,9 +140,9 @@ class BaseAlgoAdapter(ABC):
 
     def find_related_nodes_by_id(
         self,
-        manifest: Union[Manifest, dict],
+        manifest: Manifest | dict,
         node_unique_id: str,
-        type: Optional[str] = None,
+        type: str | None = None,
         **kwargs,
     ) -> list[str]:
         """
@@ -230,7 +229,7 @@ class BaseAlgoAdapter(ABC):
 
         return tables
 
-    def get_tables(self, manifest: Manifest, catalog: Optional[Catalog], **kwargs) -> list[Table]:
+    def get_tables(self, manifest: Manifest, catalog: Catalog | None, **kwargs) -> list[Table]:
         """
         Extract tables from dbt artifacts.
 
@@ -771,7 +770,7 @@ class BaseAlgoAdapter(ABC):
     # -------------------------------------------------------------------------
 
     def make_up_relationships(
-        self, relationships: Optional[list[Ref]] = None, tables: Optional[list[Table]] = None
+        self, relationships: list[Ref] | None = None, tables: list[Table] | None = None
     ) -> list[Ref]:
         """
         Filter Refs given by the parsed Tables & applied the entity name format.
@@ -806,7 +805,7 @@ class BaseAlgoAdapter(ABC):
 
         return relationships
 
-    def get_unique_refs(self, refs: Optional[list[Ref]] = None) -> list[Ref]:
+    def get_unique_refs(self, refs: list[Ref] | None = None) -> list[Ref]:
         """
         Remove duplicates in the Relationship list.
 

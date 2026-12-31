@@ -4,8 +4,6 @@ This module extracts tables and relationships from dbt artifacts
 using dbt's Semantic Layer entities to determine connections.
 """
 
-from typing import Optional, Union
-
 from dbterd.constants import TEST_META_RELATIONSHIP_TYPE
 from dbterd.core.adapters.algo import BaseAlgoAdapter
 from dbterd.core.models import Ref, SemanticEntity, Table
@@ -88,9 +86,9 @@ class SemanticAlgo(BaseAlgoAdapter):
 
     def find_related_nodes_by_id(
         self,
-        manifest: Union[Manifest, dict],
+        manifest: Manifest | dict,
         node_unique_id: str,
-        type: Optional[str] = None,
+        type: str | None = None,
         **kwargs,
     ) -> list[str]:
         """Find FK/PK nodes linked to the given node.

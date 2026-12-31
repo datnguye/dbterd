@@ -1,6 +1,5 @@
 import json
 import os
-from typing import Optional
 
 import requests
 
@@ -88,7 +87,7 @@ class DbtCloudArtifact:
 
         return True
 
-    def get(self, artifacts_dir: Optional[str] = None) -> bool:
+    def get(self, artifacts_dir: str | None = None) -> bool:
         """
         Download `manifest.json` and `catalog.json` to the local dir.
 

@@ -1,6 +1,5 @@
 from fnmatch import fnmatch
 import sys
-from typing import Optional
 
 from dbterd.core.models import Table
 
@@ -9,8 +8,8 @@ RULE_FUNC_PREFIX = "is_satisfied_by_"
 
 
 def has_unsupported_rule(
-    rules: Optional[list[str]] = None,
-) -> tuple[bool, Optional[str]]:
+    rules: list[str] | None = None,
+) -> tuple[bool, str | None]:
     """
     Verify if existing the unsupported selection rule.
 
@@ -36,9 +35,9 @@ def has_unsupported_rule(
 
 def is_selected_table(
     table: Table,
-    select_rules: Optional[list[str]] = None,
-    exclude_rules: Optional[list[str]] = None,
-    resource_types: Optional[list[str]] = None,
+    select_rules: list[str] | None = None,
+    exclude_rules: list[str] | None = None,
+    resource_types: list[str] | None = None,
 ) -> bool:
     """
     Check if Table is selected with defined selection criteria.

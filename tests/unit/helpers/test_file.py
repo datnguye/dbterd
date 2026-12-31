@@ -2,7 +2,6 @@ import contextlib
 from enum import Enum
 from pathlib import Path
 import types
-from typing import Optional
 from unittest import mock
 
 from artifact_parser.core.exceptions import ArtifactParserError, UnknownArtifactError
@@ -38,26 +37,26 @@ def _build_fake_parser_module(artifact: str, version: int) -> types.ModuleType:
     test session, so each test gets its own isolated module with fresh model classes.
     """
 
-    class SupportedLanguage(str, Enum):
+    class SupportedLanguage(Enum):
         python = "python"
         sql = "sql"
 
-    class ConstraintType(str, Enum):
+    class ConstraintType(Enum):
         primary_key = "primary_key"
         foreign_key = "foreign_key"
 
     class Metadata(BaseModel):
         model_config = ConfigDict(extra="forbid")
-        name: Optional[str] = None
+        name: str | None = None
 
     class Macros(BaseModel):
         model_config = ConfigDict(extra="forbid")
-        name: Optional[str] = None
-        supported_languages: Optional[list[SupportedLanguage]] = None
+        name: str | None = None
+        supported_languages: list[SupportedLanguage] | None = None
         # PEP 604 union (`X | None`) exercises the types.UnionType rebuild branch.
         primary_language: SupportedLanguage | None = None
         # `type` is a consumed enum field (read via `.value`) and must stay an enum.
-        type: Optional[ConstraintType] = None
+        type: ConstraintType | None = None
 
     class Checksum(BaseModel):
         name: str
@@ -67,7 +66,7 @@ def _build_fake_parser_module(artifact: str, version: int) -> types.ModuleType:
         checksum: Checksum
 
     class UnitTests(BaseModel):
-        checksum: Optional[str] = None
+        checksum: str | None = None
 
     module = types.ModuleType(f"{artifact.lower()}_v{version}")
     module.SupportedLanguage = SupportedLanguage

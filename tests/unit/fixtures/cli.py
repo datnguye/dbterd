@@ -1,7 +1,5 @@
 """CLI test helper fixtures and utilities."""
 
-from typing import Union
-
 import click
 import pytest
 
@@ -13,7 +11,7 @@ def assert_commands_have_docstrings(commands: dict) -> None:
             assert command.__doc__ is not None
 
 
-def assert_unhidden_params_have_help(command: Union[click.Command, click.Group]) -> None:
+def assert_unhidden_params_have_help(command: click.Command | click.Group) -> None:
     """Helper to verify unhidden params have help text, recursively."""
     for param in command.params:
         # arguments can't have help text

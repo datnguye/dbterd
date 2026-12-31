@@ -1,5 +1,3 @@
-from typing import Optional
-
 import yaml
 
 
@@ -48,10 +46,9 @@ def prefix_with_line_numbers(string: str, no_start: int, no_end: int) -> str:
     """
     line_list = string.split("\n")
 
-    numbers = range(no_start, no_end)
     relevant_lines = line_list[no_start:no_end]
 
-    return "\n".join([line_no(i + 1, line) for (i, line) in zip(numbers, relevant_lines)])
+    return "\n".join(line_no(i, line) for i, line in enumerate(relevant_lines, start=no_start + 1))
 
 
 def contextualized_yaml_error(raw_contents: str, error: yaml.YAMLError) -> str:
@@ -92,7 +89,7 @@ class YamlParseError(Exception):
     pass
 
 
-def load_yaml_text(contents: str, path: Optional[str] = None) -> dict:
+def load_yaml_text(contents: str, path: str | None = None) -> dict:
     """Load and parse YAML text content.
 
     Args:

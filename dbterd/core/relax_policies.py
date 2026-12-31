@@ -8,8 +8,10 @@ self-register via ``@register_relax_policy`` and are resolved by name from the
 
 from collections.abc import Iterator
 from enum import Enum
+from functools import reduce
+from operator import or_
 from types import UnionType
-from typing import Union, get_args, get_origin
+from typing import get_args, get_origin
 
 from pydantic import BaseModel, BeforeValidator
 
@@ -123,5 +125,5 @@ def _replace_enum_with_str(annotation: object) -> object:
 
     new_args = tuple(_replace_enum_with_str(arg) for arg in args)
     if origin is UnionType:
-        return Union[new_args]
+        return reduce(or_, new_args)
     return origin[new_args]

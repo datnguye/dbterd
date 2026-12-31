@@ -4,6 +4,7 @@ Asserts layout invariants rather than a golden file, so layout tweaks don't chur
 but regressions (overlaps, merged trunks, right-to-left edges) still fail.
 """
 
+from itertools import pairwise
 import random
 
 import pytest
@@ -89,7 +90,7 @@ def build_warehouse() -> tuple[list[Table], list[Ref]]:
         ]
 
     tables += [make_table(rng, name, [f"{name}_id", "parent_id"], rng.randint(2, 7)) for name in CHAIN]
-    refs += [ref(parent, child, f"{parent}_id", "parent_id") for parent, child in zip(CHAIN, CHAIN[1:])]
+    refs += [ref(parent, child, f"{parent}_id", "parent_id") for parent, child in pairwise(CHAIN)]
     tables.append(make_table(rng, "dim_campaign", ["campaign_id"], 5))
     refs += [
         ref("dim_campaign", "mart_roas", "campaign_id", "parent_id", kind="nn", label="spend_by_campaign"),
@@ -162,7 +163,7 @@ class TestDrawioStress:
             ends = {parent, child}
             parent_right, child_left = boxes[parent][0] + boxes[parent][2], boxes[child][0]
             path = [(parent_right, points[0][1]), *points, (child_left, points[-1][1])]
-            for (x1, y1), (x2, y2) in zip(path, path[1:]):
+            for (x1, y1), (x2, y2) in pairwise(path):
                 for name, (bx, by, bw, bh) in boxes.items():
                     if name in ends:
                         continue

@@ -6,6 +6,7 @@ Both renderers are reduced to one shape so every check runs on both:
 - edges: (source card, target card, points), points as drawn by the renderer
 """
 
+from itertools import pairwise
 from pathlib import Path
 
 from playwright.sync_api import Page
@@ -122,7 +123,7 @@ def check_layout(tables: dict, rows: dict, edges: list) -> list[str]:
         problems += check_end(target, points[-1], tables[target], rows[target])
         problems += [
             f"{source}->{target} slants at {p}->{q}"
-            for p, q in zip(points, points[1:])
+            for p, q in pairwise(points)
             if abs(p[0] - q[0]) > TOLERANCE and abs(p[1] - q[1]) > TOLERANCE
         ]
     return problems
