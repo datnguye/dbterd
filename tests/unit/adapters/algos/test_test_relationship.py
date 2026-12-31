@@ -264,6 +264,12 @@ class TestAlgoTestRelationship:
             "test.pkg.relationships_concept_relationship_concept_id"
         ]
 
+    def test_singular_test_from_metadata_is_not_a_relationship(self):
+        """The dbt Cloud API returns `testMetadata: null` for a singular test."""
+        node = {"uniqueId": "test.pkg.assert_relationship_is_symmetric", "meta": {}, "testMetadata": None}
+        data = [{"tests": {"edges": [{"node": node}]}}]
+        assert TestRelationshipAlgo().get_relationships_from_metadata(data=data, algo="test_relationship") == []
+
     @pytest.mark.parametrize(
         "config, expected",
         [

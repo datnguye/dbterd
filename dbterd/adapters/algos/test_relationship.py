@@ -249,7 +249,7 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
                 test_meta = test.get("node", {}).get("meta", {})
                 if (
                     test_id.startswith("test")
-                    and _matches_rule(rule.get("name"), test.get("node", {}).get("testMetadata", {}).get("name"))
+                    and _matches_rule(rule.get("name"), (test.get("node", {}).get("testMetadata") or {}).get("name"))
                     and test_meta is not None
                     and test_meta.get(TEST_META_IGNORE_IN_ERD, "0") == "0"
                 ):
