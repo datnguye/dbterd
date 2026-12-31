@@ -74,7 +74,7 @@ class DrawioAdapter(BaseTargetAdapter):
         ET.SubElement(root, "mxCell", id="0")
         ET.SubElement(root, "mxCell", id="1", parent="0")
 
-        for edge_id, relationship in zip(edge_ids(relationships), relationships):
+        for edge_id, relationship in zip(edge_ids(relationships), relationships, strict=True):
             root.extend(self.relationship_cells(relationship, edge_id, layout))
         for table in tables:
             root.extend(self.table_cells(table, layout[table.name], foreign_keys.get(table.name, set())))
@@ -167,7 +167,9 @@ class DrawioAdapter(BaseTargetAdapter):
 
         cells = [edge]
         ends = (("src", "-1", offsets[0]), ("dst", "1", offsets[1]))
-        for (end, x, offset_x), cardinality in zip(ends, self.get_rel_symbol(relationship.type).split(":")):
+        for (end, x, offset_x), cardinality in zip(
+            ends, self.get_rel_symbol(relationship.type).split(":"), strict=True
+        ):
             card = ET.Element(
                 "mxCell",
                 id=f"{edge_id}-{end}",

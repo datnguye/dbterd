@@ -4,8 +4,6 @@ This module extracts tables and relationships from dbt artifacts
 using dbt's relationship tests to determine connections.
 """
 
-from typing import Optional, Union
-
 import click
 
 from dbterd.constants import (
@@ -49,7 +47,7 @@ def _column_map(kwargs: dict, rule: dict[str, str]) -> tuple[list[str], list[str
     )
 
 
-def _matches_rule(rule_name: str, name: Optional[str], namespace: Optional[str] = None) -> bool:
+def _matches_rule(rule_name: str, name: str | None, namespace: str | None = None) -> bool:
     """Tell whether a generic test is a relationship test, by its own (package-qualified) name.
 
     Matching the unique id instead lets model and column names leak in: a model called
@@ -119,9 +117,9 @@ class TestRelationshipAlgo(BaseAlgoAdapter):
 
     def find_related_nodes_by_id(
         self,
-        manifest: Union[Manifest, dict],
+        manifest: Manifest | dict,
         node_unique_id: str,
-        type: Optional[str] = None,
+        type: str | None = None,
         **kwargs,
     ) -> list[str]:
         """Find FK models related to the input model ID.

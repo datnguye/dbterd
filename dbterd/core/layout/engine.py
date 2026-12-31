@@ -12,7 +12,6 @@ from collections.abc import Iterable, Iterator
 from graphlib import TopologicalSorter
 import heapq
 import math
-from typing import Optional
 
 from dbterd.core.layout.ids import column_id, table_id
 from dbterd.core.layout.metrics import LayoutMetrics
@@ -30,7 +29,7 @@ WRAP_SLACK = 3  # wrapping turns adjacent edges into detours, so only wrap colum
 class ErdLayout:
     """Lays out tables and routes relationships; see the module docstring for the steps."""
 
-    def __init__(self, metrics: Optional[LayoutMetrics] = None) -> None:
+    def __init__(self, metrics: LayoutMetrics | None = None) -> None:
         """Lay out with the given card sizes (the defaults fit 14px titles and 10px monospace rows)."""
         self.metrics = metrics or LayoutMetrics()
 
@@ -173,7 +172,7 @@ class ErdLayout:
             tree = [root]
             disc[root] = low[root] = len(disc)
             size[root] = 1
-            stack: list[tuple[str, Optional[str], Iterator[str]]] = [
+            stack: list[tuple[str, str | None, Iterator[str]]] = [
                 (root, None, iter(sorted(neighbours[root] & allowed)))
             ]
             while stack:
@@ -282,7 +281,7 @@ class ErdLayout:
         tallest = max(heights, default=0)
         layout: dict[str, TableBox] = {}
         x = 0
-        for index, (column, height, gap) in enumerate(zip(columns, heights, gaps)):
+        for index, (column, height, gap) in enumerate(zip(columns, heights, gaps, strict=True)):
             y = top + ((tallest - height) / 2 if center else 0)
             column_width = max((self.get_width(table) for table in column), default=0)
             for table in column:
@@ -308,7 +307,7 @@ class ErdLayout:
         self,
         tables: list[Table],
         relationships: list[Ref],
-        pinned: Optional[dict[str, tuple[float, float]]] = None,
+        pinned: dict[str, tuple[float, float]] | None = None,
     ) -> dict[str, TableBox]:
         """Lay out each connected group of tables as its own layered band, then grid the unrelated tables below.
 
@@ -335,14 +334,16 @@ class ErdLayout:
                 refs_of[component_of[parent]].append(ref)
 
         bands = [
-            self.build_band(component, refs, ranks, neighbours, gutter) for component, refs in zip(components, refs_of)
+            self.build_band(component, refs, ranks, neighbours, gutter)
+            for component, refs in zip(components, refs_of, strict=True)
         ]
 
         placed = {name for band, *_ in bands for name in band}
         isolated = [table for table in tables if table.name not in placed]
         widths = [self.get_width(table) + self.metrics.gap for table in isolated]
         grid_area = sum(
-            width * (self.get_height(table) + self.metrics.stack_gap) for width, table in zip(widths, isolated)
+            width * (self.get_height(table) + self.metrics.stack_gap)
+            for width, table in zip(widths, isolated, strict=True)
         )
         area = grid_area + sum(
             (width + self.metrics.gap) * (height + self.metrics.gap) for _, width, height, _ in bands
@@ -352,7 +353,7 @@ class ErdLayout:
         shelf_width = max([canvas_width] + [width for _, width, _, _ in bands])
         layout: dict[str, TableBox] = {}
         bottom = 0.0
-        for (band, _, height, band_top), (x, y) in zip(*self.pack_bands(bands, shelf_width)):
+        for (band, _, height, band_top), (x, y) in zip(*self.pack_bands(bands, shelf_width), strict=True):
             for box in band.values():
                 box.shift(x, y - band_top)
             for name, box in band.items():
@@ -571,7 +572,7 @@ class ErdLayout:
             heights = [self.get_height(table) + self.metrics.stack_gap for table in column]
             parts = math.ceil((sum(heights) - self.metrics.stack_gap) / limit)
             share, slices, running = sum(heights) / parts, [[]], 0.0
-            for table, height in zip(column, heights):
+            for table, height in zip(column, heights, strict=True):
                 if slices[-1] and running + height / 2 > share * len(slices):
                     slices.append([])
                 slices[-1].append(table)
@@ -603,7 +604,7 @@ class ErdLayout:
 
     @staticmethod
     def get_route(
-        parent: TableBox, child: TableBox, parent_column: str, child_column: str, channel: Optional[float]
+        parent: TableBox, child: TableBox, parent_column: str, child_column: str, channel: float | None
     ) -> list[tuple[float, float]]:
         """Bend points from the parent row to the child row through the parent's channel, and through a corridor
         and an inlet bus when the edge skips columns.

@@ -1,5 +1,4 @@
 import os
-from typing import Optional
 
 from dbterd.helpers.log import logger
 
@@ -16,7 +15,7 @@ class Query:
         dbterd_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
         self.dir = f"{dbterd_root}/include/graphql_queries"
 
-    def take(self, file_path: Optional[str] = None, algo: Optional[str] = None) -> str:
+    def take(self, file_path: str | None = None, algo: str | None = None) -> str:
         """
         Read the given file path and return the content as the query string.
 

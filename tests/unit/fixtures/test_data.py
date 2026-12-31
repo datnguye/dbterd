@@ -51,7 +51,7 @@ def _build_rel_symbols(symbols: tuple) -> list:
     Args:
         symbols: Tuple of symbols in order: (0n, 1n, 01, 11, nn, n1, default)
     """
-    return list(zip(RELATIONSHIP_TYPES, symbols))
+    return list(zip(RELATIONSHIP_TYPES, symbols, strict=True))
 
 
 # Symbol mappings for each adapter (0n, 1n, 01, 11, nn, n1, default)

@@ -1,7 +1,6 @@
 """Where the layout put one table, and the lanes its relationships use."""
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 
 @dataclass
@@ -33,7 +32,7 @@ class TableBox:
     rows: dict[str, float]
     gutter_x: float
     column: int
-    color: Optional[str] = None
+    color: str | None = None
     channels: dict[str, float] = field(default_factory=dict)
     corridors: dict[str, float] = field(default_factory=dict)
     inlets: dict[tuple[str, int], float] = field(default_factory=dict)

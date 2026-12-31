@@ -12,7 +12,7 @@ Transform your dbt artifact files or metadata into stunning Entity Relationship 
 [![PyPI version](https://badge.fury.io/py/dbterd.svg)](https://pypi.org/project/dbterd/)
 ![python-cli](https://img.shields.io/badge/CLI-Python-FFCE3E?labelColor=14354C&logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![python](https://img.shields.io/badge/Python-3.10|3.11|3.12|3.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org)
+[![python](https://img.shields.io/badge/Python-3.11|3.12|3.13-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org)
 [![codecov](https://codecov.io/gh/datnguye/dbterd/graph/badge.svg?token=N7DMQBLH4P)](https://codecov.io/gh/datnguye/dbterd)
 
 [![dbterd stars](https://img.shields.io/github/stars/datnguye/dbterd.svg?logo=github&style=for-the-badge&label=Star%20this%20repo)](https://github.com/datnguye/dbterd)
@@ -79,8 +79,8 @@ For detailed configuration options, see our [CLI References](./nav/guide/cli-ref
 
 ## 🚀 Installation
 
-!!! warning "Requires Python 3.10+"
-    `dbterd` **1.25** was the last release to support Python 3.9; support was dropped **since 1.26**. Python 3.9 reached end-of-life in October 2025, and the dbt 1.11 artifact parser emits `X | Y` type annotations that won't evaluate on it anyway — so upgrading your interpreter is the way forward (it's worth it). Still stuck on 3.9? Pin `dbterd==1.25.*`.
+!!! warning "Requires Python 3.11+"
+    `dbterd` **1.38** was the last release to support Python 3.10; support was dropped **since 1.39**. Python 3.10 reached end-of-life in October 2026, and the `pyarrow` release that patches a critical Brotli vulnerability ([CVE-2026-111497](https://github.com/advisories/GHSA-9v8h-qqgm-4m35)) needs 3.11 — so upgrading your interpreter is the way forward (it's worth it). Still stuck on an older one? Pin `dbterd==1.38.*` on 3.10, or `dbterd==1.25.*` on 3.9.
 
 <div class="termynal" data-termynal data-ty-typeDelay="40" data-ty-lineDelay="700">
     <span data-ty="input">pip install dbterd --upgrade</span>

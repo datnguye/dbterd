@@ -3,7 +3,6 @@ import json
 import os
 import re
 import sys
-from typing import Optional, Union
 
 from artifact_parser.core.exceptions import UnknownArtifactError
 from artifact_parser.dbt import LazyArtifact, parse_file
@@ -16,7 +15,7 @@ from dbterd.helpers.log import logger
 from dbterd.types import Catalog, Manifest
 
 
-def _read_lazily(file_path: str, artifact: str, version: Optional[int]) -> LazyArtifact:
+def _read_lazily(file_path: str, artifact: str, version: int | None) -> LazyArtifact:
     """Open an artifact lazily, insisting on its family and, when given, its version.
 
     Raises:
@@ -30,7 +29,7 @@ def _read_lazily(file_path: str, artifact: str, version: Optional[int]) -> LazyA
     return lazy
 
 
-def extract_artifact_version_from_file(schema_version: str) -> Optional[str]:
+def extract_artifact_version_from_file(schema_version: str) -> str | None:
     """Extract version number from dbt_schema_version URL.
 
     Args:
@@ -82,8 +81,8 @@ def open_json(fp: str) -> dict:
 
 def patch_parser_compatibility(
     artifact: str = "catalog",
-    artifact_version: Optional[int] = None,
-    policies: Optional[Iterable[str]] = None,
+    artifact_version: int | None = None,
+    policies: Iterable[str] | None = None,
 ) -> None:
     """
     Conditionally monkey patch artifact-parser Pydantic models for compatibility.
@@ -212,10 +211,10 @@ def win_prepare_path(path: str) -> str:  # pragma: no cover
 
 def read_manifest(
     path: str,
-    version: Optional[int] = None,
-    policies: Optional[Iterable[str]] = None,
+    version: int | None = None,
+    policies: Iterable[str] | None = None,
     lazy: bool = False,
-) -> Union[Manifest, LazyArtifact]:
+) -> Manifest | LazyArtifact:
     """
     Reads in the manifest.json file, with optional version specification.
 
@@ -253,10 +252,10 @@ def read_manifest(
 
 def read_catalog(
     path: str,
-    version: Optional[int] = None,
-    policies: Optional[Iterable[str]] = None,
+    version: int | None = None,
+    policies: Iterable[str] | None = None,
     lazy: bool = False,
-) -> Union[Catalog, LazyArtifact]:
+) -> Catalog | LazyArtifact:
     """
     Reads in the catalog.json file, with optional version specification.
 

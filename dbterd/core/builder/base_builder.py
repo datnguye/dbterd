@@ -4,7 +4,8 @@ This module defines the abstract base class for all ERD builders.
 """
 
 from abc import ABC, abstractmethod
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from dbterd.core.models import Ref, Table
 

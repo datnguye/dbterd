@@ -2,7 +2,6 @@ from importlib import util
 from importlib.metadata import version
 import os
 from pathlib import Path
-from typing import Optional
 
 import click
 
@@ -18,7 +17,7 @@ except ImportError:
 class DbtInvocation:
     """Runner of dbt (https://docs.getdbt.com/reference/programmatic-invocations)."""
 
-    def __init__(self, dbt_project_dir: Optional[str] = None, dbt_target: Optional[str] = None) -> None:
+    def __init__(self, dbt_project_dir: str | None = None, dbt_target: str | None = None) -> None:
         """
         Initialization.
 
@@ -33,7 +32,7 @@ class DbtInvocation:
         self.target = dbt_target
         self.args = ["--quiet", "--log-level", "none"]
 
-    def __invoke(self, runner_args: Optional[list[str]] = None):
+    def __invoke(self, runner_args: list[str] | None = None):
         """
         Base function of the dbt invocation.
 
@@ -100,8 +99,8 @@ class DbtInvocation:
 
     def get_selection(
         self,
-        select_rules: Optional[list[str]] = None,
-        exclude_rules: Optional[list[str]] = None,
+        select_rules: list[str] | None = None,
+        exclude_rules: list[str] | None = None,
     ) -> list[str]:
         """
         Get dbt selected models.

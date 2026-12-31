@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 @dataclass
@@ -20,13 +19,13 @@ class Table:
     name: str
     database: str
     schema: str
-    columns: Optional[list[Column]] = None
-    raw_sql: Optional[str] = None
+    columns: list[Column] | None = None
+    raw_sql: str | None = None
     resource_type: str = "model"
     exposures: list[str] = field(default_factory=list)
-    node_name: Optional[str] = None
+    node_name: str | None = None
     description: str = ""
-    label: Optional[str] = None
+    label: str | None = None
     raw_depends_on: list[str] = field(default_factory=list)
     depends_on: list[str] = field(default_factory=list)
 
@@ -39,7 +38,7 @@ class Ref:
     table_map: tuple[str, str]
     column_map: tuple[list[str], list[str]]
     type: str = "n1"
-    relationship_label: Optional[str] = None
+    relationship_label: str | None = None
 
 
 @dataclass

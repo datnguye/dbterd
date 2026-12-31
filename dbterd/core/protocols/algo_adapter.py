@@ -3,7 +3,7 @@
 This module defines the interface that all algorithm adapters must implement.
 """
 
-from typing import Optional, Protocol, Union, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from dbterd.core.models import Ref, Table
 from dbterd.types import Catalog, Manifest
@@ -13,7 +13,7 @@ from dbterd.types import Catalog, Manifest
 class AlgoAdapter(Protocol):
     """Interface for algorithm adapters (e.g., test_relationship, semantic)."""
 
-    def parse(self, manifest: Manifest, catalog: Union[str, Catalog], **kwargs) -> tuple[list[Table], list[Ref]]:
+    def parse(self, manifest: Manifest, catalog: str | Catalog, **kwargs) -> tuple[list[Table], list[Ref]]:
         """
         Parse dbt artifacts to extract tables and relationships.
 
@@ -44,9 +44,9 @@ class AlgoAdapter(Protocol):
 
     def find_related_nodes_by_id(
         self,
-        manifest: Union[Manifest, dict],
+        manifest: Manifest | dict,
         node_unique_id: str,
-        type: Optional[str] = None,
+        type: str | None = None,
         **kwargs,
     ) -> list[str]:
         """

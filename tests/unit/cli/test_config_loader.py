@@ -3,7 +3,6 @@ from unittest.mock import patch
 
 import pytest
 
-import dbterd.cli.config
 from dbterd.cli.config import (
     ConfigError,
     find_config_file,
@@ -131,16 +130,6 @@ class TestLoadTomlConfig:
         with pytest.raises(ConfigError) as exc_info:
             load_toml_config(config_path)
         assert "Invalid TOML" in str(exc_info.value)
-
-    def test_raises_error_when_tomllib_not_available(self, tmp_path, monkeypatch):
-        config_path = tmp_path / "pyproject.toml"
-        config_path.write_text("[tool.dbterd]\ntarget = 'dbml'\n")
-
-        monkeypatch.setattr(dbterd.cli.config, "tomllib", None)
-
-        with pytest.raises(ConfigError) as exc_info:
-            load_toml_config(config_path)
-        assert "TOML support requires 'tomli' package" in str(exc_info.value)
 
     def test_returns_empty_dict_when_no_tool_dbterd_section(self, tmp_path):
         config_path = tmp_path / "pyproject.toml"
@@ -289,12 +278,3 @@ class TestLoadConfig:
         config = load_config(start_dir=tmp_path)
         assert config["target"] == "plantuml"
         assert config["output"] == "./search_output"
-
-    def test_has_dbterd_section_when_tomllib_is_none(self, tmp_path, monkeypatch):
-        # Test has_dbterd_section when tomllib is not available
-        toml_path = tmp_path / "pyproject.toml"
-        toml_path.write_text("[tool.dbterd]\ntarget = 'dbml'\n")
-
-        # Mock tomllib as None to simulate it not being available
-        monkeypatch.setattr(dbterd.cli.config, "tomllib", None)
-        assert has_dbterd_section(toml_path) is False
